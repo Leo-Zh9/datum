@@ -6,15 +6,15 @@
     <visual><origin xyz="0 0 0.11"/><geometry><box size="0.06 0.055 0.22"/></geometry></visual>
   </link>
   <link name="forearm">
-    <inertial><mass value="0.6"/><inertia ixx="0.001" iyy="0.002" izz="0.002" ixy="0" ixz="0" iyz="0"/></inertial>
-    <visual><origin xyz="0.1 0 0"/><geometry><box size="0.2 0.045 0.045"/></geometry></visual>
-    <collision><origin xyz="0.1 0 0"/><geometry><box size="0.2 0.045 0.045"/></geometry></collision>
+    <inertial><mass value="0.82"/><inertia ixx="0.001" iyy="0.002" izz="0.002" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><origin xyz="0.14 0 0"/><geometry><box size="0.28 0.045 0.045"/></geometry></visual>
+    <collision><origin xyz="0.14 0 0"/><geometry><box size="0.28 0.045 0.045"/></geometry></collision>
   </link>
   <joint name="shoulder" type="fixed">
     <parent link="base"/><child link="upper_arm"/><origin xyz="0 0 0.04"/>
   </joint>
   <joint name="elbow" type="revolute">
     <parent link="upper_arm"/><child link="forearm"/><origin xyz="0 0 0.22"/>
-    <axis xyz="0 1 0"/><limit lower="-1.57" upper="1.57" effort="25" velocity="2"/>
+    <axis xyz="0 1 0"/><limit lower="-1.57" upper="1.2" effort="25" velocity="2"/>
   </joint>
 </robot>
