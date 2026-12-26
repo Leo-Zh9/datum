@@ -28,3 +28,19 @@ The fixtures are generated expressly for this project, not taken from customer m
 | Static Xacro and URDF/Xacro | 3 | Already-expanded XML only; mass and limit changes with independently specified names and values, and the same robot in two accepted extensions. No macros/includes/expressions execute. |
 
 The CAD files in `fixtures/accuracy-extended/` can be regenerated with `python site/scripts/accuracy/make-extended-cad.py` (Python 3.12, OCP 7.8.1.1). Export timestamps may change bytes; checked-in files and per-input hashes are the authoritative corpus. The mathematical geometry is independent of the writer. The grid generator, scene writers and robot XML are deterministic. The extended runner records both missed changes and false alarms; no production geometry logic or tolerance is changed.
+
+## Initial measurement
+
+Browser engine and corpus tree at `78a108e08b477b8da3d43267efa2be1f26a7dcce`, Node v24.24.0 (Linux x64). Results were generated from that exact checked-out revision:
+
+- [0.001 mm diagnostic](../results/accuracy/extended-78a108e-0.001mm.json): 18/27 combined accepted; 14 true positive, 5 true negative, 5 false negative, 3 false positive. 13/19 numeric assertions meet the error limit; one outside, five absent. All 27 reviews are `limited`.
+- [0.15 mm diagnostic](../results/accuracy/extended-78a108e-0.15mm.json): 18/27 combined accepted; 14 true positive, 5 true negative, 5 false negative and 3 inconclusive. The same one quantitative error and five missing measurements remain. All 27 reviews are `limited`.
+
+| Reproduction | Expected | Observed at 0.001 mm | Tracking |
+| --- | --- | --- | --- |
+| OBJ: grid openings 0.02, 0.1, 0.5 mm and reverse 0.5 mm | 0.01, 0.05, 0.25, 0.25 mm separation | No change rows | #319 |
+| OBJ: grid opening 2 mm | 1 mm separation | 0.467056558 mm sampled witness | #319 |
+| DAE: growth at decimal vertex offset 1,000,000 mm | 0.02 mm geometry change | No change rows; equivalent parent offset case is detected | #318 |
+| STEP/IGES/BREP: new sphere parametrization | No physical or placement change | 120-degree rotation reported, although shape gap is zero | #322, #324 |
+
+The passing controls and positive cases remain in the published results. No result was discarded to improve a score. This diagnostic demonstrates that the original 43/43 targeted gate is useful but does not establish general accuracy on large or curved geometry. It is a deliberately adversarial synthetic cohort, not an empirical failure rate for production usage.
