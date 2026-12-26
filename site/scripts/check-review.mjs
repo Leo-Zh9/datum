@@ -1033,7 +1033,8 @@ async function drawings() {
     await open();
     await files(...["same-1.urdf", "same-2.urdf"].map((name) => ({ name, mimeType: "text/xml", buffer: Buffer.from(text) })));
     await compare().click();
-    await p.getByText("No changes found.").waitFor();
+    await p.getByText(/No changes detected in compared data\./).waitFor();
+    await p.getByText(/not the contents of external meshes/).waitFor();
     assert.equal(await btn("Clear selection").count(), 0);
     await p.setViewportSize(desktop);
     // Every line of a drawing is a part, so the whole sheet is framed. One click goes to the line, the next one clears.

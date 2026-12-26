@@ -1,3 +1,4 @@
+import type { Coordinates } from "../approx/precision.ts";
 import { BufferAttribute, BufferGeometry, Vector3 } from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import type { ParsedPart } from "../approx/diff.ts";
@@ -7,6 +8,7 @@ import { nearestOn } from "../approx/nearest.ts";
 import { cut, outline } from "./cuts.ts";
 import { remeshed, SLACK } from "./remeshed.ts";
 import { allTriangles, areaOf, ownTriangles, spread } from "./spread.ts";
+import { samePlane, verifySurface } from "./coverage.ts";
 
 // Middle on middle, a part that grew is only half as far off as it grew, and may even seem to fit. If a
 // size changed by more than the threshold, and not only because the facets differ, this gives the two
@@ -92,17 +94,33 @@ function sample(src: ParsedPart, target: ParsedPart, own: Uint32Array, shift: Ve
   for (let i = 0; i < index.length; i += 3) {
     if (hot[index[i]] + hot[index[i + 1]] + hot[index[i + 2]] === 3) faces[i / 3] = 1;
   }
-  return { max, samples, faces, loose, hot, tree, beyond };
+  const witness = (point: Vector3, face: number) => {
+    // A verification witness needs the actual closest point, not an early
+    // exit below the threshold. The point is already in the target's frame.
+    const result = nearest(point, hit);
+    if (!result || !Number.isFinite(result.distance)) throw new Error("Could not verify a surface.");
+    samples++;
+    max = Math.max(max, result.distance);
+    if (result.distance > tolerance) faces[face] = 1;
+    if (result.distance > tolerance / 10) loose[face] = 1;
+    return { distance: result.distance, faceIndex: result.faceIndex };
+  };
+  return { max, samples, faces, loose, hot, tree, beyond, witness, measured: () => ({ max, samples }) };
 }
 
 // How closely the parts without a difference were looked at: the largest distance between two points,
 // in mm. And the largest distance found for each part, by the vertices of its old revision.
-export type Closeness = { apart: number; gaps: Map<Float32Array, number> };
+export type Closeness = {
+  apart: number; gaps: Map<Coordinates, number>;
+  // A candidate fit where bounded verification could not settle the threshold.
+  unverified?: Set<ParsedPart["positions"]>;
+};
 
 // A quick look takes fewer points: enough to see that a part does not fit, but not that it does.
 export function surfaces(tolerance: number, count: number, area = 0, look: Closeness = { apart: 0, gaps: new Map() }, least = 2000) {
   const budget = Math.max(512, Math.min(100000, Math.floor(500000 / count)));
   const allowance = { pieces: 20000 }; // shared by all parts, so that many edits stay fast
+  const verification = { remaining: 240000 }; // bounded extra work for the entire comparison
   const v = new Vector3(), t = new Vector3();
   return (a: ParsedPart, b: ParsedPart, offset: number[], quick = false): Record<string, number> | undefined => {
     const shift = new Vector3().fromArray(offset);
@@ -110,6 +128,7 @@ export function surfaces(tolerance: number, count: number, area = 0, look: Close
       b.gap = gap;
       if (2 * gap > tolerance) b.grown = () => grown(a, b, offset, tolerance);
     };
+    const verified = () => { if (!quick) look.unverified?.delete(b.positions); };
     const measured = (gap: number) => {
       keep(gap);
       if (!quick && !look.gaps.has(a.positions)) look.gaps.set(a.positions, gap);
@@ -121,6 +140,7 @@ export function surfaces(tolerance: number, count: number, area = 0, look: Close
         most = Math.max(most, v.fromArray(a.positions, i).add(shift).distanceTo(t.fromArray(b.positions, i)));
       if (most <= tolerance) {
         keep(most);
+        verified();
         return;
       }
     }
@@ -128,6 +148,7 @@ export function surfaces(tolerance: number, count: number, area = 0, look: Close
     const [ownA, ownB] = shift.lengthSq() ? [allTriangles(a), allTriangles(b)] : ownTriangles(a, b);
     if (!ownA.length && !ownB.length) {
       measured(0);
+      verified();
       return;
     }
     // Large parts get more of the points. Small ones always get some.
@@ -136,12 +157,43 @@ export function surfaces(tolerance: number, count: number, area = 0, look: Close
     const most = quick ? Math.min(budget, 2000) : budget;
     const left = sample(a, b, ownA, shift, tolerance, most, points[0]),
       right = sample(b, a, ownB, back, tolerance, most, points[1]);
-    const max = Math.max(left.max, right.max);
+    // The bounded pass is deliberately restricted to small mesh pairs for
+    // now. A small number of large triangles is especially vulnerable to
+    // holes missed by the fixed sampling grid.
+    const bounded = !quick && a.index.length <= 768 && b.index.length <= 768 &&
+      (a.index.length * b.index.length) / 9 <= 8192;
+    let bounds: Record<string, number> = {};
+    let planar = false;
+    if (bounded) {
+      const local = { remaining: Math.min(60000, Math.max(0, verification.remaining)) };
+      const start = local.remaining;
+      const ab = verifySurface(a, b, shift, tolerance, left.max > tolerance / 1000 ? left.max : 0, left.witness, local);
+      const ba = verifySurface(b, a, back, tolerance, right.max > tolerance / 1000 ? right.max : 0, right.witness, local);
+      verification.remaining -= Math.min(start, start - local.remaining);
+      const lower = Math.max(ab.lower, ba.lower), upper = Math.max(ab.upper, ba.upper);
+      planar = samePlane(a, b, shift, tolerance);
+      bounds = {
+        surface_lower_mm: lower, surface_upper_mm: upper,
+        surface_refinement_complete: Number(ab.complete && ba.complete),
+        ...(planar && { surface_planar: 1 }),
+      };
+      const uncertain = lower <= tolerance && upper > tolerance;
+      if (uncertain) {
+        (look.unverified ??= new Set()).add(b.positions);
+      } else if (upper <= tolerance) {
+        verified();
+      }
+    }
+    const max = Math.max(left.measured().max, right.measured().max);
     measured(max);
     if (max > tolerance) {
       let marks: Marks[] | undefined;
       const exact = () => {
-        const onB = outline(a, shift, left), onA = outline(b, back, right);
+        // An opening can be entirely absent from one revision: its rim
+        // belongs to triangles whose own distance to the uncut sheet is zero.
+        // Their edges still define the outline of the changed region.
+        const rim = (marks: typeof left) => planar ? { ...marks, loose: new Uint8Array(marks.faces.length).fill(1) } : marks;
+        const onB = outline(a, shift, rim(left)), onA = outline(b, back, rim(right));
         const cutsA = cut(a, left.faces, onA, right.tree, (at) => left.beyond(at.add(shift)), tolerance, allowance);
         const cutsB = cut(b, right.faces, onB, left.tree, (at) => right.beyond(at.add(back)), tolerance, allowance);
         return [{ changedFaces: left.faces, changedCuts: cutsA }, { changedFaces: right.faces, changedCuts: cutsB }];
@@ -153,8 +205,8 @@ export function surfaces(tolerance: number, count: number, area = 0, look: Close
       b.beyond = (at) => right.beyond(moved.copy(at).add(back));
       a.outline = () => (marks ??= exact())[0];
       b.outline = () => (marks ??= exact())[1];
-      return { max_sample_mm: max, threshold_mm: tolerance, samples: left.samples + right.samples };
+      return { max_sample_mm: max, threshold_mm: tolerance, samples: left.measured().samples + right.measured().samples, ...bounds };
     }
-    if (!quick) look.apart = Math.max(look.apart, ...sizes.map((size, i) => Math.sqrt(size / points[i])));
+    if (!quick && !bounded) look.apart = Math.max(look.apart, ...sizes.map((size, i) => Math.sqrt(size / points[i])));
   };
 }

@@ -54,6 +54,14 @@ const dates = /<metadata name="(?:Creation|Modification)Date"[^<>]*>[^<]*<\/meta
 const plain = /<vertex(?:\s+[xyz]="[^"<>]*"){3}\s*\/>\s*|<triangle(?:\s+v[123]="[^"<>]*"){3}\s*\/>\s*/g;
 const core = new Set(["model", "metadata", "metadatagroup", "resources", "basematerials", "base", "object", "mesh",
   "vertices", "triangles", "components", "component", "build", "item"]);
+// Skip leading XML declaration, processing instructions and comments before stripping a known parsed
+// unit attribute at real attribute boundaries on the root <model> opening tag (never inside quoted values).
+const rootModel = /^((?:\s|<!--[\s\S]*?-->|<\?[\s\S]*?\?>)*)(<model(?=\s|>)(?:"[^"]*"|'[^']*'|[^>"'])*>)/;
+const modelAttr = /\s+([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+const stripModelUnit = (source: string) =>
+  source.replace(rootModel, (_, prefix: string, tag: string) =>
+    prefix + tag.replace(modelAttr, (match, attr: string, dq: string | undefined, sq: string | undefined) =>
+      attr === "unit" && scales.has(dq ?? sq ?? "") ? "" : match));
 
 function besides(bytes: Uint8Array) {
   const latin1 = new TextDecoder("latin1"); // one character for each byte
@@ -75,7 +83,7 @@ function besides(bytes: Uint8Array) {
       left = text;
     if (isModel.test(name)) {
       text = text.replace(dates, "");
-      left = text.replace(plain, "");
+      left = stripModelUnit(text.replace(plain, ""));
       for (const [, tag] of left.matchAll(/<\/?([\w:.-]+)/g)) if (!core.has(tag)) numbered = true;
     } else if (!packaging.test(name)) numbered = true;
     whole.push(name, String(text.length), text);

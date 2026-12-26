@@ -1,3 +1,4 @@
+import { coverageText } from "./coverage.ts";
 import { LABEL, PRIORITY, type Category, type Report, type Scene } from "../types.ts";
 import { decisionText, delta, facts, groupsFor, groupText, modelShift, SAMPLED, type Decisions } from "./review.ts";
 import { noChanges, onlyRemarks, partsOf } from "./remarks.ts";
@@ -56,10 +57,10 @@ export function markdown(
   return `# ${plain(title || "CAD comparison")}
 
 ${notes.length ? notes.map((n) => `> ${plain(n)}${names(report, n)}`).join("\n") + "\n\n" : ""}**Mode:** ${report.mode}  
-**Generated:** ${stamp}
+**Generated:** ${stamp}${report.coverage ? `  \n**Coverage:** ${coverageText(report)}` : ""}
 
 ## Counts
-${counts.join("\n") || (only ? `_Only ${only}_` : `_${noChanges(report, shift ? "other changes" : "changes")}_`)}
+${counts.join("\n") || (only ? `_${report.coverage ? "Reported:" : "Only"} ${only}_` : `_${noChanges(report, shift ? "other changes" : "changes")}_`)}
 
 ${source}
 

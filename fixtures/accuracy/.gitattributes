@@ -1,0 +1,4 @@
+# Preserve the bytes emitted by the CAD exporter, including padding.
+*.brep -text whitespace=-trailing-space
+*.step -text whitespace=-trailing-space
+*.iges -text whitespace=-trailing-space

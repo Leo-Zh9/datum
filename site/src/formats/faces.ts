@@ -1,9 +1,60 @@
-import { Mesh, ShapeUtils, Vector2, Vector3, type Object3D } from "three";
+import { maxRounding } from "../approx/precision.ts";
+import { BufferAttribute, Mesh, ShapeUtils, Vector2, Vector3, type Object3D } from "three";
 
 // The OBJ loader cuts every face into a fan from its first corner, which leaves a face with an
 // inward corner. It keeps the order of the faces, so the number of corners in each face record is
 // enough to find its triangles. A face with n corners has n - 2 of them, nine numbers each.
-export function repairFaces(text: string, root: Object3D) {
+// OBJLoader stores parsed decimal coordinates as Float32 before the application
+// sees them. Restore the exact parsed numbers for models which would lose
+// meaningful millimeter precision, using the loader's existing face fan order.
+function restoreCoordinates(text: string, root: Object3D, scale: number) {
+  const vertices = /^[ \t]*v[ \t]+(\S+)[ \t]+(\S+)[ \t]+(\S+)/gm;
+  let precise = false;
+  for (const match of text.matchAll(vertices)) {
+    if (match.slice(1).some((raw) => {
+      const n = parseFloat(raw);
+      return Math.abs(Math.fround(n) - n) * scale > maxRounding;
+    })) { precise = true; break; }
+  }
+  if (!precise) return;
+
+  let count = 0;
+  for (const _ of text.matchAll(vertices)) count++;
+  const source = new Float64Array(3 * count);
+  let seen = 0, mesh = 0, at = 0;
+  const meshes = root.children.filter((o) => o instanceof Mesh).map((o) => {
+    const array = new Float64Array(o.geometry.attributes.position.array.length);
+    o.geometry.setAttribute("position", new BufferAttribute(array, 3));
+    return array;
+  });
+  const invalid = () => { throw new Error("The OBJ vertex and face records do not agree."); };
+  for (const record of text.matchAll(/^[ \t]*([vf])[ \t]+(.*)$/gm)) {
+    const values = record[2].trim().split(/\s+/);
+    if (record[1] === "v") {
+      source.set(values.slice(0, 3).map(parseFloat), seen);
+      seen += 3;
+      continue;
+    }
+    const corner = (raw: string) => {
+      const n = parseInt(raw, 10);
+      const i = n < 0 ? seen + 3 * n : 3 * (n - 1);
+      if (!Number.isInteger(i) || i < 0 || i + 2 >= seen) return invalid();
+      if (at === meshes[mesh]?.length) { mesh++; at = 0; }
+      if (!meshes[mesh] || at + 3 > meshes[mesh].length) return invalid();
+      meshes[mesh].set(source.subarray(i, i + 3), at);
+      at += 3;
+    };
+    for (let j = 1; j + 1 < values.length; j++) {
+      corner(values[0]);
+      corner(values[j]);
+      corner(values[j + 1]);
+    }
+  }
+  if (meshes.length && (mesh !== meshes.length - 1 || at !== meshes[mesh].length)) invalid();
+}
+
+export function repairFaces(text: string, root: Object3D, scale = 1) {
+  restoreCoordinates(text, root, scale);
   const meshes = root.children.filter((o) => o instanceof Mesh).map((o) => o.geometry.attributes.position.array);
   let mesh = 0, at = 0;
   for (let start = 0, end; start < text.length; start = end + 1) {
@@ -20,10 +71,10 @@ export function repairFaces(text: string, root: Object3D) {
 }
 
 const a = new Vector3(), b = new Vector3(), c = new Vector3(), normal = new Vector3();
-const cross = (fan: Float32Array, i: number) =>
+const cross = (fan: Float32Array | Float64Array, i: number) =>
   b.fromArray(fan, i + 3).sub(a.fromArray(fan, i)).cross(c.fromArray(fan, i + 6).sub(a));
 
-function repair(fan: Float32Array) {
+function repair(fan: Float32Array | Float64Array) {
   normal.set(0, 0, 0);
   for (let i = 0; i < fan.length; i += 9) normal.add(cross(fan, i));
   // A fan is right when no triangle in it faces the other way.

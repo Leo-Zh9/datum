@@ -15,6 +15,7 @@
 - [Revision matching](revisions.md) — exact STEP identity and placement handling
 - [Geometry checks](geometry.md) — exact STEP comparison and interference analysis
 - [Browser comparison evaluation](browser-evaluation.md)
+- [Controlled accuracy diagnostic](accuracy-benchmark.md) — known edits, precision limits and per-format measurement fidelity
 - [Benchmark summary](benchmarks.md) and [recorded evidence](EVIDENCE.md)
 
 ## Interface and media

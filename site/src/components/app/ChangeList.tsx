@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, t
 import { COLOR, LABEL, PRIORITY, type Category, type Report, type SampleInfo, type Scene } from "@/types";
 import type { ChangeRow } from "@/lib/rows";
 import { copies, decisionText, delta, displayName, facts, groupsFor, isPart, isUncertain, largest, modelShift, ofOnePart, partName, rowText, sectionFor, sections, tellApart, type Section, type Decision, type Decisions } from "@/lib/review";
+import { coverageText } from "@/lib/coverage";
 import { besideRows, withoutChanges } from "@/lib/remarks";
 
 export type Expanded = Partial<Record<Section, boolean>>; // the groups that are open, once that was decided
@@ -255,10 +256,14 @@ export function ChangeList({
   }
 
   const shift = modelShift(report), beside = besideRows(report, said);
+  // Keep routine limited coverage scope below active change rows so mobile viewports
+  // do not lose visible rows; keep partial/inconclusive coverage prominently above.
+  const foot = !!(design || verify) && report.coverage?.state === "limited";
+  const lead = foot ? besideRows({ ...report, coverage: undefined }, said).text : beside.text;
   if (!rows.length) return <p className="py-6 text-muted">{shift} {withoutChanges(report, shift ? "" : undefined)} {shift && scene.registration && LAID}</p>;
   return (
     <>
-      {(shift || beside.text) && <p className="pt-3 text-xs text-muted">{[shift, beside.text].filter(Boolean).join(" ")}</p>}
+      {(shift || lead) && <p className="pt-3 text-xs text-muted">{[shift, lead].filter(Boolean).join(" ")}</p>}
       <div className="list-heading">
         <span>
           {narrowed
@@ -341,6 +346,7 @@ export function ChangeList({
             </button>
           </li>
         )}
+        {foot && <li className="coverage-footer py-3 text-xs text-muted">{coverageText(report)}</li>}
       </ul>
     </>
   );
