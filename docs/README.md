@@ -3,6 +3,7 @@
 ## Product and setup
 
 - [Supported formats and limits](formats.md)
+- [Release quality criteria](release-quality.md)
 - [Development, CLI and self-hosted setup](development.md)
 - [Public reviewer](../site/README.md)
 - [GitHub review guide](github-review.md) — current Action behavior and proposed extensions

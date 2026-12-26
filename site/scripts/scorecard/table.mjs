@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { table, twice } from "./judge.mjs";
+import { formatTable } from "./coverage.mjs";
 
 const { values: { files, made }, positionals } = parseArgs({
   allowPositionals: true, options: { files: { type: "boolean" }, made: { type: "string" } },
@@ -22,6 +23,7 @@ for (let i = 0; i < positionals.length; i += 2) {
   runs.push({ where, results: new Map(seen.map((one) => [one.id, one])) });
 }
 if (!runs.length) throw new Error("Name each run and the folder of its results.");
+process.stdout.write(formatTable(pairs, runs) + "\n");
 for (const group of new Set(pairs.map((pair) => pair.group))) {
   process.stdout.write(table(pairs.filter((pair) => pair.group === group), runs, group) + "\n");
 }
