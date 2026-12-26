@@ -187,3 +187,5 @@ without false alarms or partial/inconclusive gaps, and surfaces `below_threshold
 scorer classifies as `inconclusive` at 0.15 mm. What they do not establish: complete equivalence of
 source files (`limited` coverage is not proof of equivalence), real-world or curved CAD accuracy,
 native Go/OCP STEP engine accuracy, or formats and assertions marked `not_asserted`.
+
+For larger meshes, curved CAD, COLLADA, nested scene instances and static Xacro, see the separate [extended diagnostic](accuracy-extended.md). It is not part of the qualified 43-case gate.
