@@ -9,6 +9,7 @@ import type { Painted } from "../formats/colors.ts";
 import { angleOf, apply, layer, place, sameMesh, type Body, type Pose } from "./lay.ts";
 import type { Look } from "../formats/look.ts";
 import type { Helpers } from "../formats/helpers.ts";
+import { renderCoordinates, type Coordinates } from "./precision.ts";
 import { bodiesOf, cornerNumbers, mix } from "./corners.ts";
 import type { BOMLine, Change, Category, Impact, Marks, MeshData, Occurrence, Report, Scene } from "../types.ts";
 
@@ -18,7 +19,7 @@ export interface ParsedPart {
   unnamed?: boolean; // the file has no name, the reader made this one up
   partOf?: number; // the same for all bodies of a part that has several
   path: string[]; // component names from the top of the file down to the solid
-  positions: Float32Array; // world space, mm
+  positions: Coordinates; // world space, mm
   index: Uint32Array;
   changedFaces?: Uint8Array;
   outline?: () => Marks;
@@ -87,7 +88,7 @@ export function normaliseName(s: string): string {
 
 // Whether every edge is used as often in one direction as in the other. The edges are not kept: each
 // adds a number made from its two ends, and takes it off again in the other direction.
-function isClosed(positions: Float32Array, index: Uint32Array): boolean {
+function isClosed(positions: Coordinates, index: Uint32Array): boolean {
   const place = cornerNumbers(positions);
   let sum = 0;
   for (let t = 0; t < index.length; t += 3) {
@@ -100,7 +101,7 @@ function isClosed(positions: Float32Array, index: Uint32Array): boolean {
   return sum === 0;
 }
 
-export function describe(positions: Float32Array, index: Uint32Array): Desc {
+export function describe(positions: Coordinates, index: Uint32Array): Desc {
   // Accumulate relative to the first vertex to keep precision far from the origin.
   const ox = positions[0] ?? 0, oy = positions[1] ?? 0, oz = positions[2] ?? 0;
   let vol = 0, area = 0, cx = 0, cy = 0, cz = 0;
@@ -1259,13 +1260,14 @@ export function approximateDiff(
     }
     return ps.map((p, i) => ({
       id: String(i), def: p.shape, name: p.label, path: pathOf(p).join(" / "), unnamed: p.unnamed, partOf: p.partOf,
-      m: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], g: offset + i, s: status[i],
+      m: render[side === "base" ? i : base.length + i].m, g: offset + i, s: status[i],
       undrawn: p.undrawn,
     }));
   };
 
-  const meshes: MeshData[] = [...base, ...head].map((p) => ({
-    positions: (oldOf.get(p) ?? p).positions, index: p.index, changedFaces: p.changedFaces, outline: p.outline,
+  const render = [...base, ...head].map((p) => renderCoordinates((oldOf.get(p) ?? p).positions));
+  const meshes: MeshData[] = [...base, ...head].map((p, i) => ({
+    positions: render[i].positions, index: p.index, changedFaces: p.changedFaces, outline: p.outline,
   }));
   const scene: Scene = {
     pairs: pairs.map(([b, h]) => [bi.get(b)!, hi.get(h)!]),

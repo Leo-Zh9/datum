@@ -86,8 +86,16 @@ export interface Remark {
   parts?: { name: string; count: number; mm: number }[]; // the parts it counts, by name, with the largest difference first
 }
 
+// Coverage describes the scope of an analysis, not whether it found changes.
+export interface Coverage {
+  method: "mesh" | "drawing" | "robot";
+  state: "limited" | "partial" | "inconclusive";
+  parsed_triangles_match?: true;
+}
+
 export interface Report {
   mode: "exact" | "approximate";
+  coverage?: Coverage; // absent in older reports and reports from the native STEP engine
   registration: Registration | null;
   reframed_placements: number;
   symmetric_spins: number;

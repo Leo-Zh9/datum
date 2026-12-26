@@ -88,6 +88,12 @@ def check(report):
         need(type(shift) is dict and numbers(shift.get("translation_mm"), 3) and number(shift.get("rotation_deg", 0))
              and all(whole(shift.get(key, 0)) for key in ("agreeing_occurrences", "of_occurrences")), "registration")
     need(whole(report.get("symmetric_spins") or 0), "number of turned parts")
+    coverage = report.get("coverage")
+    if coverage is not None:
+        need(type(coverage) is dict and coverage.get("method") in ("mesh", "drawing", "robot")
+             and coverage.get("state") in ("limited", "partial", "inconclusive")
+             and ("parsed_triangles_match" not in coverage or
+                  (coverage["method"] == "mesh" and coverage["parsed_triangles_match"] is True)), "coverage")
     remarks = report.get("remarks") or []
     need(type(remarks) is list and len(remarks) <= 20, "remarks")
     for remark in remarks:

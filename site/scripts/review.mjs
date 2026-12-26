@@ -6,6 +6,7 @@ import { freshWhenFull } from "../src/formats/model.ts";
 import { count } from "../src/formats/remarks.ts";
 import { Damaged, Unsupported } from "../src/formats/unsupported.ts";
 import { measurementPair, propertyDisplay } from "../src/lib/format.ts";
+import { coverageText } from "../src/lib/coverage.ts";
 import { noChanges, onlyRemarks } from "../src/lib/remarks.ts";
 import { modelShift, NOT_COMPARED, POSITION_UNCLEAR, SAME_AFTER_TURN } from "../src/lib/review.ts";
 import { LABEL } from "../src/types.ts";
@@ -39,7 +40,8 @@ try {
   });
   if (json) writeFileSync(json, JSON.stringify(report));
   out("### " + quote(next) + "\n");
-  for (const note of report.notes) out("> " + note);
+  for (const note of report.notes ?? []) out("> " + note);
+  if (report.coverage) out("> " + coverageText(report));
   for (const { name, base, head } of report.undrawn ?? []) out("> Not drawn: " + count(Math.max(base, head), "face") + " of " + quote(name));
   out("");
   const shift = modelShift(report);

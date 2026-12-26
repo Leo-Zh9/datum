@@ -1,5 +1,6 @@
 import { maxParts } from "./limits.ts";
 import { BufferGeometry, Matrix4, Mesh, Object3D, Vector3 } from "three";
+import { compact } from "../approx/precision.ts";
 import type { ParsedPart } from "../approx/diff.ts";
 import type { Painted } from "./colors.ts";
 import type { Look } from "./look.ts";
@@ -16,18 +17,18 @@ export function part(
   scale: number,
   object: object = positions, // the same one for every copy
 ): ParsedPart {
-  const p = new Float32Array(positions);
+  const p = new Float64Array(positions.length);
   const v = new Vector3();
-  for (let i = 0; i < p.length; i += 3) v.fromArray(p, i).applyMatrix4(matrix).multiplyScalar(scale).toArray(p, i);
+  for (let i = 0; i < p.length; i += 3) v.fromArray(positions, i).applyMatrix4(matrix).multiplyScalar(scale).toArray(p, i);
   const idx = index ? Uint32Array.from(index) : Uint32Array.from({ length: p.length / 3 }, (_, i) => i);
   if (matrix.determinant() < 0) for (let i = 0; i < idx.length; i += 3) [idx[i], idx[i + 1]] = [idx[i + 1], idx[i]];
-  return { name, node: name, path: [...path, name], positions: p, index: idx, shape: instanceId(object, matrix) };
+  return { name, node: name, path: [...path, name], positions: compact(p), index: idx, shape: instanceId(object, matrix) };
 }
 
 export function fromGeometry(g: BufferGeometry, name: string, matrix: Matrix4, scale: number, path: string[] = []) {
   const a = g.getAttribute("position");
   if (!a) throw new Error("Missing mesh vertices.");
-  const p = new Float32Array(a.count * 3);
+  const p = new Float64Array(a.count * 3);
   for (let i = 0; i < a.count; i++) p.set([a.getX(i), a.getY(i), a.getZ(i)], 3 * i);
   return part(name, path, p, g.index?.array, matrix, scale, g);
 }
@@ -35,7 +36,8 @@ export function fromGeometry(g: BufferGeometry, name: string, matrix: Matrix4, s
 // One part that holds the triangles of all the given ones.
 export function join(parts: ParsedPart[]): ParsedPart {
   if (parts.length === 1) return parts[0];
-  const positions = new Float32Array(parts.reduce((sum, p) => sum + p.positions.length, 0));
+  const ArrayType = parts.some((p) => p.positions instanceof Float64Array) ? Float64Array : Float32Array;
+  const positions = new ArrayType(parts.reduce((sum, p) => sum + p.positions.length, 0));
   const index = new Uint32Array(parts.reduce((sum, p) => sum + p.index.length, 0));
   let vertex = 0,
     face = 0;

@@ -1,3 +1,4 @@
+import { coverageText } from "./coverage.ts";
 import { mm } from "../formats/remarks.ts";
 import type { Remark, Report } from "../types.ts";
 
@@ -30,19 +31,19 @@ export function partsOf({ remarks = [] }: Pick<Report, "remarks">, sentence: str
 }
 
 // Smaller edits can be there, so the threshold belongs to every sentence that says nothing was found.
-export const noChanges = ({ threshold_mm }: Pick<Report, "threshold_mm">, what = "changes") =>
-  `No ${what} found` + (threshold_mm ? ` above ${threshold_mm} mm` : "");
+export const noChanges = ({ threshold_mm, coverage }: Pick<Report, "threshold_mm" | "coverage">, what = "changes") =>
+  coverage ? `No ${what} detected` + (threshold_mm ? ` above ${threshold_mm} mm` : "") + " in compared data" : `No ${what} found` + (threshold_mm ? ` above ${threshold_mm} mm` : "");
 
 // What to say when a report lists no changes. A remark that differs stands in place of "no changes".
-export function withoutChanges(report: Pick<Report, "remarks" | "threshold_mm">, none = noChanges(report) + ".") {
-  return (differing(report).length ? sentences(telling(report)) : [none, ...sentences(report.remarks ?? [])]).join(" ");
+export function withoutChanges(report: Pick<Report, "remarks" | "threshold_mm" | "coverage">, none = noChanges(report) + ".") {
+  return [...(differing(report).length ? sentences(telling(report)) : [none, ...sentences(report.remarks ?? [])]), coverageText(report)].filter(Boolean).join(" ");
 }
 
 // What to say above a list without design changes, such as one with only a new name. The remarks that differ are
 // said there as well, unless the page already does.
-export function besideRows(report: Pick<Report, "remarks" | "threshold_mm">, said = false) {
+export function besideRows(report: Pick<Report, "remarks" | "threshold_mm" | "coverage">, said = false) {
   const only = onlyRemarks(report);
-  return { heading: only ? "Only " + only : noChanges(report, "design changes"), text: said ? "" : sentences(telling(report)).join(" ") };
+  return { heading: only ? (report.coverage ? "Reported: " : "Only ") + only : noChanges(report, "design changes"), text: [...(said ? [] : sentences(telling(report))), coverageText(report)].filter(Boolean).join(" ") };
 }
 
 export const onlyRemarks = (report: Pick<Report, "remarks">) =>

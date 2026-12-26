@@ -2,12 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
+import { strToU8, zipSync } from "fflate";
 import occt from "occt-import-js";
 import { compare } from "../src/formats/compare.ts";
 import { outlined } from "../src/formats/cuts.ts";
 import { freshWhenFull } from "../src/formats/model.ts";
 import { defaults, ext } from "../src/formats/settings.ts";
 import { CUT, open, pack, parse, unpack, Unreadable } from "../src/lib/packed.ts";
+import { openResult } from "../src/lib/checkResult.ts";
 
 const read = (path) => new Uint8Array(readFileSync(new URL(path, import.meta.url)));
 const file = (name, from) => ({ name, bytes: typeof from === "string" ? new TextEncoder().encode(from) : from });
@@ -97,6 +99,14 @@ const pairs = {
     (r) => assert.deepEqual(r.report.remarks.map((x) => [x.kind, x.differs, x.parts]), [["below_threshold", true, [{ name: "post", count: 1, mm: 0.020000457763671875 }]]]),
   ],
 };
+test("a 3MF review retains disabled print item remarks through packing and validation", async () => {
+  const make = (printable) => file("plate.3mf", zipSync({ "3D/3dmodel.model": strToU8(
+    `<model unit="millimeter"><resources><object id="1"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="10" y="0" z="0"/><vertex x="0" y="10" z="0"/></vertices><triangles><triangle v1="0" v2="1" v3="2"/></triangles></mesh></object></resources><build><item objectid="1"/><item objectid="1" transform="1 0 0 0 1 0 0 0 1 20 0 0" printable="${printable}"/></build></model>`) }));
+  const was = await review(make("1"), make("0"));
+  const remark = was.report.remarks.find(({ kind }) => kind === "printable_items");
+  assert.deepEqual(remark, { kind: "printable_items", differs: true, text: "Build items disabled for printing: 0 before, 1 after." });
+  assert.deepEqual(openResult(pack(was)).report.remarks, was.report.remarks);
+});
 const built = new Map();
 const finished = (name) => {
   const [files, , settings] = pairs[name];

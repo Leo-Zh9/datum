@@ -1,7 +1,8 @@
+import type { Coordinates } from "../approx/precision.ts";
 import { count, leftOut } from "./remarks.ts";
 
 // A volume of a slicer project that is no body: the object that it belongs to, and its triangles in there.
-export type Helper = { owner: string; positions: Float32Array; index: Uint32Array };
+export type Helper = { owner: string; positions: Coordinates; index: Uint32Array };
 export type Helpers = Map<string, Helper[]>;
 
 // A slicer writes the last digits anew when it saves.

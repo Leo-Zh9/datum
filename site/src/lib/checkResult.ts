@@ -87,7 +87,7 @@ function free(value: unknown, depth = 0): unknown {
 const name = text(300), words = text(2000), count = whole(), amount = number(), place = number(-FAR, FAR), flag = only(true, false);
 const category = only(...PRIORITY), unit = only(...(Object.keys(units) as Unit[]));
 const KINDS: Record<Remark["kind"], true> = {
-  below_threshold: true, left_out: true, not_compared: true, open_mesh: true, large_surface: true, loose_surfaces: true, fewer_decimals: true, check_files: true,
+  below_threshold: true, printable_items: true, left_out: true, not_compared: true, open_mesh: true, large_surface: true, loose_surfaces: true, fewer_decimals: true, check_files: true,
 };
 const lines = list(record<BOMLine>({ name, kind: name, base_qty: amount, head_qty: amount, delta: amount }), LINES);
 const occurrences = list(record<Occurrence>({
@@ -113,6 +113,7 @@ const stored = record<Stored>({
   timing: maybe(text(200)),
   report: record<Report>({
     mode: only("exact", "approximate"),
+    coverage: maybe(record({ method: only("mesh", "drawing", "robot"), state: only("limited", "partial", "inconclusive"), parsed_triangles_match: maybe(only(true)) })),
     registration: orNull(record<Registration>({
       translation_mm: list(amount, 3, 3), rotation_deg: amount, agreeing_occurrences: count, next_largest_group: count, of_occurrences: count, drawing: maybe(only(true)),
     })),

@@ -129,3 +129,27 @@ Checks against independent answers (Benchmark C):
 - The smallest turn is searched for among the alignments of step 3. A part with a six-fold or similar symmetry that really turned can show a larger turn that fits as well.
 - Meshes are display artifacts (0.1 mm linear, 0.5 rad angular deflection). No analysis uses them except the D2 descriptor for match scoring.
 - Parsing limits: 200 MB per file, 20,000 definitions, 200,000 placements, 600 s CPU per parse, 4 GB address space on Linux (macOS does not enforce `RLIMIT_AS`).
+
+### Bounded verification of small mesh pairs
+
+The final (non-quick) browser mesh comparison follows its sampled surface check with bounded
+continuous verification when both corresponding parts have at most 256 triangles and the product
+of their triangle counts is at most 8,192. The pass projects near-coplanar target triangles onto
+the source triangle plane, conservatively subtracts their coverage, and subdivides remaining
+regions until a continuous distance bound settles the selected threshold. A point-to-surface
+distance is a lower witness; the distance function is 1-Lipschitz, and distance to one convex
+target triangle is bounded by its distances at the vertices of a source subtriangle. Verification
+runs in both directions. For a witnessed change the refinement goal is a bound interval no wider
+than one quarter of the selected tolerance, with an additional floating-point roundoff guard.
+
+The work cap is 60,000 refinement/coverage operations per part comparison and 240,000 per model
+comparison. Reaching a cap retains a conservative (possibly broad) upper bound, rather than claiming
+that a sampled fit is conclusive. Changes can include `surface_lower_mm`, `surface_upper_mm`,
+and `surface_refinement_complete` (0 or 1); `max_sample_mm` remains the measured witness,
+not a certified maximum. A bounded verification with an interval crossing the comparison
+threshold is reported as unverified. Larger pairs still rely on the existing sampled mesh
+comparison; the new bounds are not a universal guarantee. All such bounds concern the imported
+polygonal geometry and working numerical coordinates—not the accuracy of source tessellation or
+unit assumptions. The tests in `site/scripts/surface-coverage.test.mjs` cover both directions of square
+openings of 0.02, 0.1, 0.5 and 2 mm on a 200 mm sheet at a 0.001 mm threshold, equivalent
+retessellations and an exhausted work allowance.

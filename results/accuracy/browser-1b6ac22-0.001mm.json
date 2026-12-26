@@ -1,0 +1,3249 @@
+{
+  "schema": 2,
+  "revision": "1b6ac22cf90cf9af441f5b518b8fe2807f45a55f",
+  "node": "v24.24.0",
+  "summary": {
+    "total": 43,
+    "positive": 30,
+    "negative": 13,
+    "counts": {
+      "true_positive": 30,
+      "true_negative": 13,
+      "false_positive": 0,
+      "false_negative": 0,
+      "wrong_change": 0,
+      "inconclusive": 0,
+      "error": 0
+    },
+    "falsePositiveRate": 0,
+    "falseNegativeRate": 0,
+    "decisiveCorrectRate": 1,
+    "inconclusiveRate": 0,
+    "measurements": {
+      "within_error": 30,
+      "outside_error": 0,
+      "wide_bounds": 0,
+      "invalid_bounds": 0,
+      "unmeasured": 0
+    },
+    "coverage": {
+      "limited": 43,
+      "partial": 0,
+      "inconclusive": 0,
+      "unreported": 0
+    },
+    "identity": {
+      "match": 6,
+      "mismatch": 0,
+      "unmeasured": 0,
+      "not_asserted": 37
+    },
+    "direction": {
+      "match": 9,
+      "mismatch": 0,
+      "unmeasured": 0,
+      "not_asserted": 34
+    },
+    "measurementErrorByUnit": {
+      "mm": {
+        "measured": 28,
+        "meanAbsoluteError": 0.000011965263923528777,
+        "maxAbsoluteError": 0.00010205268790230114
+      },
+      "kg": {
+        "measured": 1,
+        "meanAbsoluteError": 6.55112222065421e-17,
+        "maxAbsoluteError": 6.55112222065421e-17
+      },
+      "rad": {
+        "measured": 1,
+        "meanAbsoluteError": 1.1015494072452725e-16,
+        "maxAbsoluteError": 1.1015494072452725e-16
+      }
+    }
+  },
+  "perFormat": {
+    "OBJ": {
+      "total": 14,
+      "positive": 11,
+      "negative": 3,
+      "counts": {
+        "true_positive": 11,
+        "true_negative": 3,
+        "false_positive": 0,
+        "false_negative": 0,
+        "wrong_change": 0,
+        "inconclusive": 0,
+        "error": 0
+      },
+      "falsePositiveRate": 0,
+      "falseNegativeRate": 0,
+      "decisiveCorrectRate": 1,
+      "inconclusiveRate": 0,
+      "measurements": {
+        "within_error": 11,
+        "outside_error": 0,
+        "wide_bounds": 0,
+        "invalid_bounds": 0,
+        "unmeasured": 0
+      },
+      "coverage": {
+        "limited": 14,
+        "partial": 0,
+        "inconclusive": 0,
+        "unreported": 0
+      },
+      "identity": {
+        "match": 1,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 13
+      },
+      "direction": {
+        "match": 1,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 13
+      },
+      "measurementErrorByUnit": {
+        "mm": {
+          "measured": 11,
+          "meanAbsoluteError": 0.00003013110302032625,
+          "maxAbsoluteError": 0.00010205268790230114
+        }
+      }
+    },
+    "STL-ASCII": {
+      "total": 3,
+      "positive": 2,
+      "negative": 1,
+      "counts": {
+        "true_positive": 2,
+        "true_negative": 1,
+        "false_positive": 0,
+        "false_negative": 0,
+        "wrong_change": 0,
+        "inconclusive": 0,
+        "error": 0
+      },
+      "falsePositiveRate": 0,
+      "falseNegativeRate": 0,
+      "decisiveCorrectRate": 1,
+      "inconclusiveRate": 0,
+      "measurements": {
+        "within_error": 2,
+        "outside_error": 0,
+        "wide_bounds": 0,
+        "invalid_bounds": 0,
+        "unmeasured": 0
+      },
+      "coverage": {
+        "limited": 3,
+        "partial": 0,
+        "inconclusive": 0,
+        "unreported": 0
+      },
+      "identity": {
+        "match": 0,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 3
+      },
+      "direction": {
+        "match": 0,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 3
+      },
+      "measurementErrorByUnit": {
+        "mm": {
+          "measured": 2,
+          "meanAbsoluteError": 2.2889114916282982e-7,
+          "maxAbsoluteError": 4.5776367187458367e-7
+        }
+      }
+    },
+    "STL-binary": {
+      "total": 2,
+      "positive": 1,
+      "negative": 1,
+      "counts": {
+        "true_positive": 1,
+        "true_negative": 1,
+        "false_positive": 0,
+        "false_negative": 0,
+        "wrong_change": 0,
+        "inconclusive": 0,
+        "error": 0
+      },
+      "falsePositiveRate": 0,
+      "falseNegativeRate": 0,
+      "decisiveCorrectRate": 1,
+      "inconclusiveRate": 0,
+      "measurements": {
+        "within_error": 1,
+        "outside_error": 0,
+        "wide_bounds": 0,
+        "invalid_bounds": 0,
+        "unmeasured": 0
+      },
+      "coverage": {
+        "limited": 2,
+        "partial": 0,
+        "inconclusive": 0,
+        "unreported": 0
+      },
+      "identity": {
+        "match": 0,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 2
+      },
+      "direction": {
+        "match": 0,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 2
+      },
+      "measurementErrorByUnit": {
+        "mm": {
+          "measured": 1,
+          "meanAbsoluteError": 0,
+          "maxAbsoluteError": 0
+        }
+      }
+    },
+    "3MF": {
+      "total": 3,
+      "positive": 2,
+      "negative": 1,
+      "counts": {
+        "true_positive": 2,
+        "true_negative": 1,
+        "false_positive": 0,
+        "false_negative": 0,
+        "wrong_change": 0,
+        "inconclusive": 0,
+        "error": 0
+      },
+      "falsePositiveRate": 0,
+      "falseNegativeRate": 0,
+      "decisiveCorrectRate": 1,
+      "inconclusiveRate": 0,
+      "measurements": {
+        "within_error": 2,
+        "outside_error": 0,
+        "wide_bounds": 0,
+        "invalid_bounds": 0,
+        "unmeasured": 0
+      },
+      "coverage": {
+        "limited": 3,
+        "partial": 0,
+        "inconclusive": 0,
+        "unreported": 0
+      },
+      "identity": {
+        "match": 0,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 3
+      },
+      "direction": {
+        "match": 0,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 3
+      },
+      "measurementErrorByUnit": {
+        "mm": {
+          "measured": 2,
+          "meanAbsoluteError": 2.2889114916282982e-7,
+          "maxAbsoluteError": 4.5776367187458367e-7
+        }
+      }
+    },
+    "glTF": {
+      "total": 3,
+      "positive": 3,
+      "negative": 0,
+      "counts": {
+        "true_positive": 3,
+        "true_negative": 0,
+        "false_positive": 0,
+        "false_negative": 0,
+        "wrong_change": 0,
+        "inconclusive": 0,
+        "error": 0
+      },
+      "falsePositiveRate": null,
+      "falseNegativeRate": 0,
+      "decisiveCorrectRate": 1,
+      "inconclusiveRate": 0,
+      "measurements": {
+        "within_error": 3,
+        "outside_error": 0,
+        "wide_bounds": 0,
+        "invalid_bounds": 0,
+        "unmeasured": 0
+      },
+      "coverage": {
+        "limited": 3,
+        "partial": 0,
+        "inconclusive": 0,
+        "unreported": 0
+      },
+      "identity": {
+        "match": 1,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 2
+      },
+      "direction": {
+        "match": 1,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 2
+      },
+      "measurementErrorByUnit": {
+        "mm": {
+          "measured": 3,
+          "meanAbsoluteError": 2.1606683701473153e-7,
+          "maxAbsoluteError": 6.482005110441946e-7
+        }
+      }
+    },
+    "GLB": {
+      "total": 1,
+      "positive": 1,
+      "negative": 0,
+      "counts": {
+        "true_positive": 1,
+        "true_negative": 0,
+        "false_positive": 0,
+        "false_negative": 0,
+        "wrong_change": 0,
+        "inconclusive": 0,
+        "error": 0
+      },
+      "falsePositiveRate": null,
+      "falseNegativeRate": 0,
+      "decisiveCorrectRate": 1,
+      "inconclusiveRate": 0,
+      "measurements": {
+        "within_error": 1,
+        "outside_error": 0,
+        "wide_bounds": 0,
+        "invalid_bounds": 0,
+        "unmeasured": 0
+      },
+      "coverage": {
+        "limited": 1,
+        "partial": 0,
+        "inconclusive": 0,
+        "unreported": 0
+      },
+      "identity": {
+        "match": 0,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 1
+      },
+      "direction": {
+        "match": 0,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 1
+      },
+      "measurementErrorByUnit": {
+        "mm": {
+          "measured": 1,
+          "meanAbsoluteError": 6.482005110441946e-7,
+          "maxAbsoluteError": 6.482005110441946e-7
+        }
+      }
+    },
+    "glTF/GLB": {
+      "total": 1,
+      "positive": 0,
+      "negative": 1,
+      "counts": {
+        "true_positive": 0,
+        "true_negative": 1,
+        "false_positive": 0,
+        "false_negative": 0,
+        "wrong_change": 0,
+        "inconclusive": 0,
+        "error": 0
+      },
+      "falsePositiveRate": 0,
+      "falseNegativeRate": null,
+      "decisiveCorrectRate": 1,
+      "inconclusiveRate": 0,
+      "measurements": {
+        "within_error": 0,
+        "outside_error": 0,
+        "wide_bounds": 0,
+        "invalid_bounds": 0,
+        "unmeasured": 0
+      },
+      "coverage": {
+        "limited": 1,
+        "partial": 0,
+        "inconclusive": 0,
+        "unreported": 0
+      },
+      "identity": {
+        "match": 0,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 1
+      },
+      "direction": {
+        "match": 0,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 1
+      },
+      "measurementErrorByUnit": {}
+    },
+    "OBJ/STL": {
+      "total": 1,
+      "positive": 0,
+      "negative": 1,
+      "counts": {
+        "true_positive": 0,
+        "true_negative": 1,
+        "false_positive": 0,
+        "false_negative": 0,
+        "wrong_change": 0,
+        "inconclusive": 0,
+        "error": 0
+      },
+      "falsePositiveRate": 0,
+      "falseNegativeRate": null,
+      "decisiveCorrectRate": 1,
+      "inconclusiveRate": 0,
+      "measurements": {
+        "within_error": 0,
+        "outside_error": 0,
+        "wide_bounds": 0,
+        "invalid_bounds": 0,
+        "unmeasured": 0
+      },
+      "coverage": {
+        "limited": 1,
+        "partial": 0,
+        "inconclusive": 0,
+        "unreported": 0
+      },
+      "identity": {
+        "match": 0,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 1
+      },
+      "direction": {
+        "match": 0,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 1
+      },
+      "measurementErrorByUnit": {}
+    },
+    "STEP": {
+      "total": 3,
+      "positive": 2,
+      "negative": 1,
+      "counts": {
+        "true_positive": 2,
+        "true_negative": 1,
+        "false_positive": 0,
+        "false_negative": 0,
+        "wrong_change": 0,
+        "inconclusive": 0,
+        "error": 0
+      },
+      "falsePositiveRate": 0,
+      "falseNegativeRate": 0,
+      "decisiveCorrectRate": 1,
+      "inconclusiveRate": 0,
+      "measurements": {
+        "within_error": 2,
+        "outside_error": 0,
+        "wide_bounds": 0,
+        "invalid_bounds": 0,
+        "unmeasured": 0
+      },
+      "coverage": {
+        "limited": 3,
+        "partial": 0,
+        "inconclusive": 0,
+        "unreported": 0
+      },
+      "identity": {
+        "match": 0,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 3
+      },
+      "direction": {
+        "match": 1,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 2
+      },
+      "measurementErrorByUnit": {
+        "mm": {
+          "measured": 2,
+          "meanAbsoluteError": 2.2888183593729183e-7,
+          "maxAbsoluteError": 4.5776367187458367e-7
+        }
+      }
+    },
+    "IGES": {
+      "total": 3,
+      "positive": 2,
+      "negative": 1,
+      "counts": {
+        "true_positive": 2,
+        "true_negative": 1,
+        "false_positive": 0,
+        "false_negative": 0,
+        "wrong_change": 0,
+        "inconclusive": 0,
+        "error": 0
+      },
+      "falsePositiveRate": 0,
+      "falseNegativeRate": 0,
+      "decisiveCorrectRate": 1,
+      "inconclusiveRate": 0,
+      "measurements": {
+        "within_error": 2,
+        "outside_error": 0,
+        "wide_bounds": 0,
+        "invalid_bounds": 0,
+        "unmeasured": 0
+      },
+      "coverage": {
+        "limited": 3,
+        "partial": 0,
+        "inconclusive": 0,
+        "unreported": 0
+      },
+      "identity": {
+        "match": 0,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 3
+      },
+      "direction": {
+        "match": 1,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 2
+      },
+      "measurementErrorByUnit": {
+        "mm": {
+          "measured": 2,
+          "meanAbsoluteError": 2.2888183593729183e-7,
+          "maxAbsoluteError": 4.5776367187458367e-7
+        }
+      }
+    },
+    "BREP": {
+      "total": 3,
+      "positive": 2,
+      "negative": 1,
+      "counts": {
+        "true_positive": 2,
+        "true_negative": 1,
+        "false_positive": 0,
+        "false_negative": 0,
+        "wrong_change": 0,
+        "inconclusive": 0,
+        "error": 0
+      },
+      "falsePositiveRate": 0,
+      "falseNegativeRate": 0,
+      "decisiveCorrectRate": 1,
+      "inconclusiveRate": 0,
+      "measurements": {
+        "within_error": 2,
+        "outside_error": 0,
+        "wide_bounds": 0,
+        "invalid_bounds": 0,
+        "unmeasured": 0
+      },
+      "coverage": {
+        "limited": 3,
+        "partial": 0,
+        "inconclusive": 0,
+        "unreported": 0
+      },
+      "identity": {
+        "match": 0,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 3
+      },
+      "direction": {
+        "match": 1,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 2
+      },
+      "measurementErrorByUnit": {
+        "mm": {
+          "measured": 2,
+          "meanAbsoluteError": 2.2888183593729183e-7,
+          "maxAbsoluteError": 4.5776367187458367e-7
+        }
+      }
+    },
+    "DXF": {
+      "total": 3,
+      "positive": 2,
+      "negative": 1,
+      "counts": {
+        "true_positive": 2,
+        "true_negative": 1,
+        "false_positive": 0,
+        "false_negative": 0,
+        "wrong_change": 0,
+        "inconclusive": 0,
+        "error": 0
+      },
+      "falsePositiveRate": 0,
+      "falseNegativeRate": 0,
+      "decisiveCorrectRate": 1,
+      "inconclusiveRate": 0,
+      "measurements": {
+        "within_error": 2,
+        "outside_error": 0,
+        "wide_bounds": 0,
+        "invalid_bounds": 0,
+        "unmeasured": 0
+      },
+      "coverage": {
+        "limited": 3,
+        "partial": 0,
+        "inconclusive": 0,
+        "unreported": 0
+      },
+      "identity": {
+        "match": 2,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 1
+      },
+      "direction": {
+        "match": 2,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 1
+      },
+      "measurementErrorByUnit": {
+        "mm": {
+          "measured": 2,
+          "meanAbsoluteError": 4.2674197509029455e-16,
+          "maxAbsoluteError": 4.2674197509029455e-16
+        }
+      }
+    },
+    "URDF": {
+      "total": 3,
+      "positive": 2,
+      "negative": 1,
+      "counts": {
+        "true_positive": 2,
+        "true_negative": 1,
+        "false_positive": 0,
+        "false_negative": 0,
+        "wrong_change": 0,
+        "inconclusive": 0,
+        "error": 0
+      },
+      "falsePositiveRate": 0,
+      "falseNegativeRate": 0,
+      "decisiveCorrectRate": 1,
+      "inconclusiveRate": 0,
+      "measurements": {
+        "within_error": 2,
+        "outside_error": 0,
+        "wide_bounds": 0,
+        "invalid_bounds": 0,
+        "unmeasured": 0
+      },
+      "coverage": {
+        "limited": 3,
+        "partial": 0,
+        "inconclusive": 0,
+        "unreported": 0
+      },
+      "identity": {
+        "match": 2,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 1
+      },
+      "direction": {
+        "match": 2,
+        "mismatch": 0,
+        "unmeasured": 0,
+        "not_asserted": 1
+      },
+      "measurementErrorByUnit": {
+        "kg": {
+          "measured": 1,
+          "meanAbsoluteError": 6.55112222065421e-17,
+          "maxAbsoluteError": 6.55112222065421e-17
+        },
+        "rad": {
+          "measured": 1,
+          "meanAbsoluteError": 1.1015494072452725e-16,
+          "maxAbsoluteError": 1.1015494072452725e-16
+        }
+      }
+    }
+  },
+  "accepted": 43,
+  "rows": [
+    {
+      "id": "OBJ/grow-0.02-at-0",
+      "format": "OBJ",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.02,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.02,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.02000045775973102,
+        "upper": 0.02000045776761273,
+        "actual": 0.020000457763671875,
+        "absoluteError": 4.5776367187458367e-7
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "part",
+          "before": {
+            "volume_mm3": 999.9999999999999,
+            "area_mm2": 600
+          },
+          "after": {
+            "volume_mm3": 1002.0000457763672,
+            "area_mm2": 600.8000183105469
+          },
+          "evidence": {
+            "max_sample_mm": 0.020000457763671875,
+            "threshold_mm": 0.001,
+            "samples": 4240,
+            "surface_lower_mm": 0.02000045775973102,
+            "surface_upper_mm": 0.02000045776761273,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 46
+    },
+    {
+      "id": "OBJ/grow-0.02-at-1000",
+      "format": "OBJ",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.02,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.02,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.01999999977030734,
+        "upper": 0.02000000022965628,
+        "actual": 0.01999999999998181,
+        "absoluteError": 1.81903103690928e-14
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "part",
+          "before": {
+            "volume_mm3": 999.9999999999999,
+            "area_mm2": 600
+          },
+          "after": {
+            "volume_mm3": 1001.9999999999981,
+            "area_mm2": 600.7999999999993
+          },
+          "evidence": {
+            "max_sample_mm": 0.01999999999998181,
+            "threshold_mm": 0.001,
+            "samples": 4240,
+            "surface_lower_mm": 0.01999999977030734,
+            "surface_upper_mm": 0.02000000022965628,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 30
+    },
+    {
+      "id": "OBJ/grow-0.02-at-100000",
+      "format": "OBJ",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.02,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.02,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.01999997726442848,
+        "upper": 0.02000002274372059,
+        "actual": 0.020000000004074536,
+        "absoluteError": 4.074535847609084e-12
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "part",
+          "before": {
+            "volume_mm3": 999.9999999999999,
+            "area_mm2": 600
+          },
+          "after": {
+            "volume_mm3": 1002.0000000004073,
+            "area_mm2": 600.800000000163
+          },
+          "evidence": {
+            "max_sample_mm": 0.020000000004074536,
+            "threshold_mm": 0.001,
+            "samples": 4240,
+            "surface_lower_mm": 0.01999997726442848,
+            "surface_upper_mm": 0.02000002274372059,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 20
+    },
+    {
+      "id": "OBJ/grow-0.02-at-1000000",
+      "format": "OBJ",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.02,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.02,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.019999772642672702,
+        "upper": 0.0200002273945802,
+        "actual": 0.02000000001862645,
+        "absoluteError": 1.8626451075975936e-11
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "part",
+          "before": {
+            "volume_mm3": 999.9999999999999,
+            "area_mm2": 600
+          },
+          "after": {
+            "volume_mm3": 1002.0000000018628,
+            "area_mm2": 600.8000000007451
+          },
+          "evidence": {
+            "max_sample_mm": 0.02000000001862645,
+            "threshold_mm": 0.001,
+            "samples": 4240,
+            "surface_lower_mm": 0.019999772642672702,
+            "surface_upper_mm": 0.0200002273945802,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 23
+    },
+    {
+      "id": "OBJ/grow-0.005",
+      "format": "OBJ",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.005,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.005,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.005000114436979085,
+        "upper": 0.005000114444856853,
+        "actual": 0.005000114440917969,
+        "absoluteError": 1.1444091796864592e-7
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "part",
+          "before": {
+            "volume_mm3": 999.9999999999999,
+            "area_mm2": 600
+          },
+          "after": {
+            "volume_mm3": 1000.5000114440918,
+            "area_mm2": 600.2000045776367
+          },
+          "evidence": {
+            "max_sample_mm": 0.005000114440917969,
+            "threshold_mm": 0.001,
+            "samples": 4240,
+            "surface_lower_mm": 0.005000114436979085,
+            "surface_upper_mm": 0.005000114444856853,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 70
+    },
+    {
+      "id": "OBJ/grow-0.05",
+      "format": "OBJ",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.05,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.05,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.05000019073091848,
+        "upper": 0.050000190738808084,
+        "actual": 0.05000019073486328,
+        "absoluteError": 1.9073486327847444e-7
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "part",
+          "before": {
+            "volume_mm3": 999.9999999999999,
+            "area_mm2": 600
+          },
+          "after": {
+            "volume_mm3": 1005.0000190734864,
+            "area_mm2": 602.0000076293945
+          },
+          "evidence": {
+            "max_sample_mm": 0.05000019073486328,
+            "threshold_mm": 0.001,
+            "samples": 4240,
+            "surface_lower_mm": 0.05000019073091848,
+            "surface_upper_mm": 0.050000190738808084,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 21
+    },
+    {
+      "id": "OBJ/opening-0.02",
+      "format": "OBJ",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.01,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.01,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.00979375832938724,
+        "upper": 0.010002136294808159,
+        "actual": 0.009897947312097699,
+        "absoluteError": 0.00010205268790230114
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "part",
+          "before": {
+            "area_mm2": 40000
+          },
+          "after": {
+            "area_mm2": 39999.99959990539
+          },
+          "evidence": {
+            "max_sample_mm": 0.009793758393698226,
+            "threshold_mm": 0.001,
+            "samples": 69490,
+            "surface_lower_mm": 0.00979375832938724,
+            "surface_upper_mm": 0.010002136294808159,
+            "surface_refinement_complete": 1,
+            "surface_planar": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 24
+    },
+    {
+      "id": "OBJ/opening-0.1",
+      "format": "OBJ",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.05,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.05,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.049869030649695625,
+        "upper": 0.04999923715327957,
+        "actual": 0.0499341339014876,
+        "absoluteError": 0.00006586609851240433
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "part",
+          "before": {
+            "area_mm2": 40000
+          },
+          "after": {
+            "area_mm2": 39999.99000030517
+          },
+          "evidence": {
+            "max_sample_mm": 0.04986903071400661,
+            "threshold_mm": 0.001,
+            "samples": 68074,
+            "surface_lower_mm": 0.049869030649695625,
+            "surface_upper_mm": 0.04999923715327957,
+            "surface_refinement_complete": 1,
+            "surface_planar": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 20
+    },
+    {
+      "id": "OBJ/opening-0.5",
+      "format": "OBJ",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.25,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.25,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.2498372395190247,
+        "upper": 0.2500000000965128,
+        "actual": 0.24991861980776875,
+        "absoluteError": 0.0000813801922312507
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "part",
+          "before": {
+            "area_mm2": 40000
+          },
+          "after": {
+            "area_mm2": 39999.75
+          },
+          "evidence": {
+            "max_sample_mm": 0.2498372395833357,
+            "threshold_mm": 0.001,
+            "samples": 67892,
+            "surface_lower_mm": 0.2498372395190247,
+            "surface_upper_mm": 0.2500000000965128,
+            "surface_refinement_complete": 1,
+            "surface_planar": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 21
+    },
+    {
+      "id": "OBJ/opening-2",
+      "format": "OBJ",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 1,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 1,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.9998372395190176,
+        "upper": 1.0000000000961717,
+        "actual": 0.9999186198075947,
+        "absoluteError": 0.00008138019240533367
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "part",
+          "before": {
+            "area_mm2": 40000
+          },
+          "after": {
+            "area_mm2": 39996
+          },
+          "evidence": {
+            "max_sample_mm": 0.9998372395833286,
+            "threshold_mm": 0.001,
+            "samples": 68383,
+            "surface_lower_mm": 0.9998372395190176,
+            "surface_upper_mm": 1.0000000000961717,
+            "surface_refinement_complete": 1,
+            "surface_planar": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 20
+    },
+    {
+      "id": "OBJ/move-0.5",
+      "format": "OBJ",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "position_modified",
+        "measurement": {
+          "kind": "movement",
+          "unit": "mm",
+          "value": 0.5,
+          "errorLimit": 0.001
+        },
+        "identity": "part",
+        "direction": {
+          "before": [
+            5,
+            5,
+            5
+          ],
+          "after": [
+            5.5,
+            5,
+            5
+          ]
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.5,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "centroid_distance",
+        "actual": 0.5,
+        "absoluteError": 0
+      },
+      "identity": {
+        "expected": "part",
+        "actual": "part",
+        "status": "match"
+      },
+      "direction": {
+        "expected": {
+          "before": [
+            5,
+            5,
+            5
+          ],
+          "after": [
+            5.5,
+            5,
+            5
+          ]
+        },
+        "status": "match",
+        "actual": [
+          5,
+          5,
+          5,
+          5.5,
+          5,
+          5
+        ],
+        "error": 0
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "position_modified",
+          "name": "part",
+          "before": [
+            5,
+            5,
+            5
+          ],
+          "after": [
+            5.5,
+            5,
+            5
+          ],
+          "evidence": {
+            "centroid_moved_mm": 0.5,
+            "turned": false,
+            "shape_gap_mm": 0
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 14
+    },
+    {
+      "id": "OBJ/retriangulated",
+      "format": "OBJ",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": null,
+        "measurement": null
+      },
+      "outcome": "true_negative",
+      "measurement": null,
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 2
+    },
+    {
+      "id": "OBJ/same-at-1000000",
+      "format": "OBJ",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": null,
+        "measurement": null
+      },
+      "outcome": "true_negative",
+      "measurement": null,
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited",
+        "parsed_triangles_match": true
+      },
+      "changes": [],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 0
+    },
+    {
+      "id": "OBJ/unit-reexport",
+      "format": "OBJ",
+      "settings": {
+        "base": "mm",
+        "head": "in",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": null,
+        "measurement": null
+      },
+      "outcome": "true_negative",
+      "measurement": null,
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited",
+        "parsed_triangles_match": true
+      },
+      "changes": [],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 0
+    },
+    {
+      "id": "STL-ASCII/grow-0.02-at-0",
+      "format": "STL-ASCII",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.02,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.02,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.02000045775973102,
+        "upper": 0.02000045776761273,
+        "actual": 0.020000457763671875,
+        "absoluteError": 4.5776367187458367e-7
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "Mesh",
+          "before": {
+            "volume_mm3": 999.9999999999999,
+            "area_mm2": 600
+          },
+          "after": {
+            "volume_mm3": 1002.0000457763672,
+            "area_mm2": 600.8000183105469
+          },
+          "evidence": {
+            "max_sample_mm": 0.020000457763671875,
+            "threshold_mm": 0.001,
+            "samples": 4240,
+            "surface_lower_mm": 0.02000045775973102,
+            "surface_upper_mm": 0.02000045776761273,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 21
+    },
+    {
+      "id": "STL-ASCII/grow-0.02-at-1000000",
+      "format": "STL-ASCII",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.02,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.02,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.019999772642672702,
+        "upper": 0.0200002273945802,
+        "actual": 0.02000000001862645,
+        "absoluteError": 1.8626451075975936e-11
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "Mesh",
+          "before": {
+            "volume_mm3": 999.9999999999999,
+            "area_mm2": 600
+          },
+          "after": {
+            "volume_mm3": 1002.0000000018628,
+            "area_mm2": 600.8000000007451
+          },
+          "evidence": {
+            "max_sample_mm": 0.02000000001862645,
+            "threshold_mm": 0.001,
+            "samples": 4240,
+            "surface_lower_mm": 0.019999772642672702,
+            "surface_upper_mm": 0.0200002273945802,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 20
+    },
+    {
+      "id": "STL-ASCII/retriangulated",
+      "format": "STL-ASCII",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": null,
+        "measurement": null
+      },
+      "outcome": "true_negative",
+      "measurement": null,
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 2
+    },
+    {
+      "id": "STL-binary/grow-0.02",
+      "format": "STL-binary",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.020000457763671875,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.020000457763671875,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.02000045775973102,
+        "upper": 0.02000045776761273,
+        "actual": 0.020000457763671875,
+        "absoluteError": 0
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "Mesh",
+          "before": {
+            "volume_mm3": 999.9999999999999,
+            "area_mm2": 600
+          },
+          "after": {
+            "volume_mm3": 1002.0000457763672,
+            "area_mm2": 600.8000183105469
+          },
+          "evidence": {
+            "max_sample_mm": 0.020000457763671875,
+            "threshold_mm": 0.001,
+            "samples": 4240,
+            "surface_lower_mm": 0.02000045775973102,
+            "surface_upper_mm": 0.02000045776761273,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 18
+    },
+    {
+      "id": "STL-binary/source-quantization-control",
+      "format": "STL-binary",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": null,
+        "measurement": null
+      },
+      "detail": "Source coordinates round to the same binary values.",
+      "outcome": "true_negative",
+      "measurement": null,
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited",
+        "parsed_triangles_match": true
+      },
+      "changes": [],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 0
+    },
+    {
+      "id": "3MF/grow-0.02",
+      "format": "3MF",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.02,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.02,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.02000045775973102,
+        "upper": 0.02000045776761273,
+        "actual": 0.020000457763671875,
+        "absoluteError": 4.5776367187458367e-7
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "part",
+          "before": {
+            "volume_mm3": 999.9999999999999,
+            "area_mm2": 600
+          },
+          "after": {
+            "volume_mm3": 1002.0000457763672,
+            "area_mm2": 600.8000183105469
+          },
+          "evidence": {
+            "max_sample_mm": 0.020000457763671875,
+            "threshold_mm": 0.001,
+            "samples": 4196,
+            "surface_lower_mm": 0.02000045775973102,
+            "surface_upper_mm": 0.02000045776761273,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 21
+    },
+    {
+      "id": "3MF/grow-0.02-at-1000000",
+      "format": "3MF",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.02,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.02,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.019999772642672702,
+        "upper": 0.0200002273945802,
+        "actual": 0.02000000001862645,
+        "absoluteError": 1.8626451075975936e-11
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "part",
+          "before": {
+            "volume_mm3": 999.9999999999999,
+            "area_mm2": 600
+          },
+          "after": {
+            "volume_mm3": 1002.0000000018628,
+            "area_mm2": 600.8000000007451
+          },
+          "evidence": {
+            "max_sample_mm": 0.02000000001862645,
+            "threshold_mm": 0.001,
+            "samples": 4196,
+            "surface_lower_mm": 0.019999772642672702,
+            "surface_upper_mm": 0.0200002273945802,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 19
+    },
+    {
+      "id": "3MF/unit-reexport",
+      "format": "3MF",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": null,
+        "measurement": null
+      },
+      "outcome": "true_negative",
+      "measurement": null,
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited",
+        "parsed_triangles_match": true
+      },
+      "changes": [],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 1
+    },
+    {
+      "id": "glTF/grow-0.02",
+      "format": "glTF",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.0200001522898674,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.0200001522898674,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.019999504085414614,
+        "upper": 0.0199995040932981,
+        "actual": 0.019999504089356357,
+        "absoluteError": 6.482005110441946e-7
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "part",
+          "before": {
+            "volume_mm3": 999.9999999999999,
+            "area_mm2": 600
+          },
+          "after": {
+            "volume_mm3": 1001.9999504089357,
+            "area_mm2": 600.7999801635742
+          },
+          "evidence": {
+            "max_sample_mm": 0.01999950408935547,
+            "threshold_mm": 0.001,
+            "samples": 4240,
+            "surface_lower_mm": 0.019999504085414614,
+            "surface_upper_mm": 0.0199995040932981,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 43
+    },
+    {
+      "id": "glTF/grow-0.02-at-node-offset",
+      "format": "glTF",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.0200001522898674,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.0200001522898674,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.019999924913913652,
+        "upper": 0.02000037966582115,
+        "actual": 0.0200001522898674,
+        "absoluteError": 0
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "part",
+          "before": {
+            "volume_mm3": 999.9999329447763,
+            "area_mm2": 599.9999731779101
+          },
+          "after": {
+            "volume_mm3": 1001.9999480843553,
+            "area_mm2": 600.7999792516232
+          },
+          "evidence": {
+            "max_sample_mm": 0.0200001522898674,
+            "threshold_mm": 0.001,
+            "samples": 4240,
+            "surface_lower_mm": 0.019999924913913652,
+            "surface_upper_mm": 0.02000037966582115,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 19
+    },
+    {
+      "id": "glTF/node-move-0.5",
+      "format": "glTF",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "position_modified",
+        "measurement": {
+          "kind": "movement",
+          "unit": "mm",
+          "value": 0.5,
+          "errorLimit": 0.001
+        },
+        "identity": "part",
+        "direction": {
+          "before": [
+            5,
+            5,
+            5
+          ],
+          "after": [
+            5.5,
+            5,
+            5
+          ]
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.5,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "centroid_distance",
+        "actual": 0.5,
+        "absoluteError": 0
+      },
+      "identity": {
+        "expected": "part",
+        "actual": "part",
+        "status": "match"
+      },
+      "direction": {
+        "expected": {
+          "before": [
+            5,
+            5,
+            5
+          ],
+          "after": [
+            5.5,
+            5,
+            5
+          ]
+        },
+        "status": "match",
+        "actual": [
+          5,
+          5,
+          5,
+          5.5,
+          5,
+          5
+        ],
+        "error": 0
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "position_modified",
+          "name": "part",
+          "before": [
+            5,
+            5,
+            5
+          ],
+          "after": [
+            5.5,
+            5,
+            5
+          ],
+          "evidence": {
+            "centroid_moved_mm": 0.5,
+            "turned": false,
+            "shape_gap_mm": 0
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 15
+    },
+    {
+      "id": "GLB/grow-0.02",
+      "format": "GLB",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.0200001522898674,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.0200001522898674,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.019999504085414614,
+        "upper": 0.0199995040932981,
+        "actual": 0.019999504089356357,
+        "absoluteError": 6.482005110441946e-7
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "part",
+          "before": {
+            "volume_mm3": 999.9999999999999,
+            "area_mm2": 600
+          },
+          "after": {
+            "volume_mm3": 1001.9999504089357,
+            "area_mm2": 600.7999801635742
+          },
+          "evidence": {
+            "max_sample_mm": 0.01999950408935547,
+            "threshold_mm": 0.001,
+            "samples": 4240,
+            "surface_lower_mm": 0.019999504085414614,
+            "surface_upper_mm": 0.0199995040932981,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 17
+    },
+    {
+      "id": "glTF/GLB/encoding-reexport",
+      "format": "glTF/GLB",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": null,
+        "measurement": null
+      },
+      "outcome": "true_negative",
+      "measurement": null,
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 1
+    },
+    {
+      "id": "OBJ/STL/encoding-reexport",
+      "format": "OBJ/STL",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": null,
+        "measurement": null
+      },
+      "outcome": "true_negative",
+      "measurement": null,
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited",
+        "parsed_triangles_match": true
+      },
+      "changes": [],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 0
+    },
+    {
+      "id": "STEP/grow-0.02",
+      "format": "STEP",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.02,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.02,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.02000045775973102,
+        "upper": 0.02000045776761273,
+        "actual": 0.020000457763671875,
+        "absoluteError": 4.5776367187458367e-7
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "Open CASCADE STEP translator 7.8 2",
+          "before": {
+            "volume_mm3": 999.9999999999999,
+            "area_mm2": 600
+          },
+          "after": {
+            "volume_mm3": 1002.0000457763672,
+            "area_mm2": 600.8000183105469
+          },
+          "evidence": {
+            "max_sample_mm": 0.020000457763671875,
+            "threshold_mm": 0.001,
+            "samples": 4226,
+            "surface_lower_mm": 0.02000045775973102,
+            "surface_upper_mm": 0.02000045776761273,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 226
+    },
+    {
+      "id": "STEP/move-0.5",
+      "format": "STEP",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "position_modified",
+        "measurement": {
+          "kind": "movement",
+          "unit": "mm",
+          "value": 0.5,
+          "errorLimit": 0.001
+        },
+        "direction": {
+          "before": [
+            5,
+            5,
+            5
+          ],
+          "after": [
+            5.5,
+            5,
+            5
+          ]
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.5,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "centroid_distance",
+        "actual": 0.5,
+        "absoluteError": 0
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "expected": {
+          "before": [
+            5,
+            5,
+            5
+          ],
+          "after": [
+            5.5,
+            5,
+            5
+          ]
+        },
+        "status": "match",
+        "actual": [
+          5,
+          5,
+          5,
+          5.5,
+          5,
+          5
+        ],
+        "error": 0
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "position_modified",
+          "name": "Open CASCADE STEP translator 7.8 3",
+          "before": [
+            5,
+            5,
+            5
+          ],
+          "after": [
+            5.5,
+            5,
+            5
+          ],
+          "evidence": {
+            "centroid_moved_mm": 0.5,
+            "turned": false,
+            "shape_gap_mm": 0
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 40
+    },
+    {
+      "id": "STEP/same",
+      "format": "STEP",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": null,
+        "measurement": null
+      },
+      "outcome": "true_negative",
+      "measurement": null,
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 23
+    },
+    {
+      "id": "IGES/grow-0.02",
+      "format": "IGES",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.02,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.02,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.02000045775973102,
+        "upper": 0.02000045776761273,
+        "actual": 0.020000457763671875,
+        "absoluteError": 4.5776367187458367e-7
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "SOLID",
+          "before": {
+            "volume_mm3": 999.9999999999999,
+            "area_mm2": 600
+          },
+          "after": {
+            "volume_mm3": 1002.0000457763672,
+            "area_mm2": 600.8000183105469
+          },
+          "evidence": {
+            "max_sample_mm": 0.020000457763671875,
+            "threshold_mm": 0.001,
+            "samples": 4226,
+            "surface_lower_mm": 0.02000045775973102,
+            "surface_upper_mm": 0.02000045776761273,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 52
+    },
+    {
+      "id": "IGES/move-0.5",
+      "format": "IGES",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "position_modified",
+        "measurement": {
+          "kind": "movement",
+          "unit": "mm",
+          "value": 0.5,
+          "errorLimit": 0.001
+        },
+        "direction": {
+          "before": [
+            5,
+            5,
+            5
+          ],
+          "after": [
+            5.5,
+            5,
+            5
+          ]
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.5,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "centroid_distance",
+        "actual": 0.5,
+        "absoluteError": 0
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "expected": {
+          "before": [
+            5,
+            5,
+            5
+          ],
+          "after": [
+            5.5,
+            5,
+            5
+          ]
+        },
+        "status": "match",
+        "actual": [
+          5,
+          5,
+          5,
+          5.5,
+          5,
+          5
+        ],
+        "error": 0
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "position_modified",
+          "name": "SOLID",
+          "before": [
+            5,
+            5,
+            5
+          ],
+          "after": [
+            5.5,
+            5,
+            5
+          ],
+          "evidence": {
+            "centroid_moved_mm": 0.5,
+            "turned": false,
+            "shape_gap_mm": 0
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 28
+    },
+    {
+      "id": "IGES/same",
+      "format": "IGES",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": null,
+        "measurement": null
+      },
+      "outcome": "true_negative",
+      "measurement": null,
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 15
+    },
+    {
+      "id": "BREP/grow-0.02",
+      "format": "BREP",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "geometry_modified",
+        "measurement": {
+          "kind": "surface",
+          "unit": "mm",
+          "value": 0.02,
+          "errorLimit": 0.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.02,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "bounded_surface",
+        "lower": 0.02000045775973102,
+        "upper": 0.02000045776761273,
+        "actual": 0.020000457763671875,
+        "absoluteError": 4.5776367187458367e-7
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "geometry_modified",
+          "name": "unnamed",
+          "before": {
+            "volume_mm3": 999.9999999999999,
+            "area_mm2": 600
+          },
+          "after": {
+            "volume_mm3": 1002.0000457763672,
+            "area_mm2": 600.8000183105469
+          },
+          "evidence": {
+            "max_sample_mm": 0.020000457763671875,
+            "threshold_mm": 0.001,
+            "samples": 4226,
+            "surface_lower_mm": 0.02000045775973102,
+            "surface_upper_mm": 0.02000045776761273,
+            "surface_refinement_complete": 1
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 23
+    },
+    {
+      "id": "BREP/move-0.5",
+      "format": "BREP",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "position_modified",
+        "measurement": {
+          "kind": "movement",
+          "unit": "mm",
+          "value": 0.5,
+          "errorLimit": 0.001
+        },
+        "direction": {
+          "before": [
+            5,
+            5,
+            5
+          ],
+          "after": [
+            5.5,
+            5,
+            5
+          ]
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.5,
+        "unit": "mm",
+        "errorLimit": 0.001,
+        "status": "within_error",
+        "source": "centroid_distance",
+        "actual": 0.5,
+        "absoluteError": 0
+      },
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "expected": {
+          "before": [
+            5,
+            5,
+            5
+          ],
+          "after": [
+            5.5,
+            5,
+            5
+          ]
+        },
+        "status": "match",
+        "actual": [
+          5,
+          5,
+          5,
+          5.5,
+          5,
+          5
+        ],
+        "error": 0
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "position_modified",
+          "name": "unnamed",
+          "before": [
+            5,
+            5,
+            5
+          ],
+          "after": [
+            5.5,
+            5,
+            5
+          ],
+          "evidence": {
+            "centroid_moved_mm": 0.5,
+            "turned": false,
+            "shape_gap_mm": 0
+          }
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 16
+    },
+    {
+      "id": "BREP/same",
+      "format": "BREP",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": null,
+        "measurement": null
+      },
+      "outcome": "true_negative",
+      "measurement": null,
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "mesh",
+        "state": "limited"
+      },
+      "changes": [],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 3
+    },
+    {
+      "id": "DXF/radius-0.02",
+      "format": "DXF",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "property_changed",
+        "measurement": {
+          "kind": "property",
+          "unit": "mm",
+          "field": "radius (mm)",
+          "value": 0.02,
+          "errorLimit": 1e-9
+        },
+        "identity": "CIRCLE A",
+        "direction": {
+          "before": 5,
+          "after": 5.02
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.02,
+        "unit": "mm",
+        "errorLimit": 1e-9,
+        "status": "within_error",
+        "source": "property_difference",
+        "actual": 0.019999999999999574,
+        "absoluteError": 4.2674197509029455e-16
+      },
+      "identity": {
+        "expected": "CIRCLE A",
+        "actual": "CIRCLE A",
+        "status": "match"
+      },
+      "direction": {
+        "expected": {
+          "before": 5,
+          "after": 5.02
+        },
+        "status": "match",
+        "actual": [
+          5,
+          5.02
+        ],
+        "error": 0
+      },
+      "coverage": {
+        "method": "drawing",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "property_changed",
+          "name": "CIRCLE A",
+          "field": "radius (mm)",
+          "before": "5",
+          "after": "5.02"
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 5
+    },
+    {
+      "id": "DXF/radius-0.02-at-1000000",
+      "format": "DXF",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "property_changed",
+        "measurement": {
+          "kind": "property",
+          "unit": "mm",
+          "field": "radius (mm)",
+          "value": 0.02,
+          "errorLimit": 1e-9
+        },
+        "identity": "CIRCLE A",
+        "direction": {
+          "before": 5,
+          "after": 5.02
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.02,
+        "unit": "mm",
+        "errorLimit": 1e-9,
+        "status": "within_error",
+        "source": "property_difference",
+        "actual": 0.019999999999999574,
+        "absoluteError": 4.2674197509029455e-16
+      },
+      "identity": {
+        "expected": "CIRCLE A",
+        "actual": "CIRCLE A",
+        "status": "match"
+      },
+      "direction": {
+        "expected": {
+          "before": 5,
+          "after": 5.02
+        },
+        "status": "match",
+        "actual": [
+          5,
+          5.02
+        ],
+        "error": 0
+      },
+      "coverage": {
+        "method": "drawing",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "property_changed",
+          "name": "CIRCLE A",
+          "field": "radius (mm)",
+          "before": "5",
+          "after": "5.02"
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 2
+    },
+    {
+      "id": "DXF/unit-reexport",
+      "format": "DXF",
+      "settings": {
+        "base": "mm",
+        "head": "in",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": null,
+        "measurement": null
+      },
+      "outcome": "true_negative",
+      "measurement": null,
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "drawing",
+        "state": "limited"
+      },
+      "changes": [],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 1
+    },
+    {
+      "id": "URDF/mass-0.00001",
+      "format": "URDF",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "property_changed",
+        "measurement": {
+          "kind": "property",
+          "unit": "kg",
+          "field": "mass (kg)",
+          "value": 0.00001,
+          "errorLimit": 1e-9
+        },
+        "identity": "base",
+        "direction": {
+          "before": 1,
+          "after": 1.00001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.00001,
+        "unit": "kg",
+        "errorLimit": 1e-9,
+        "status": "within_error",
+        "source": "property_difference",
+        "actual": 0.000010000000000065512,
+        "absoluteError": 6.55112222065421e-17
+      },
+      "identity": {
+        "expected": "base",
+        "actual": "base",
+        "status": "match"
+      },
+      "direction": {
+        "expected": {
+          "before": 1,
+          "after": 1.00001
+        },
+        "status": "match",
+        "actual": [
+          1,
+          1.00001
+        ],
+        "error": 0
+      },
+      "coverage": {
+        "method": "robot",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "property_changed",
+          "name": "base",
+          "field": "mass (kg)",
+          "before": "1",
+          "after": "1.00001"
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 2
+    },
+    {
+      "id": "URDF/limit-0.001",
+      "format": "URDF",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": "property_changed",
+        "measurement": {
+          "kind": "property",
+          "unit": "rad",
+          "field": "limit upper (rad)",
+          "value": 0.001,
+          "errorLimit": 1e-9
+        },
+        "identity": "joint",
+        "direction": {
+          "before": 1,
+          "after": 1.001
+        }
+      },
+      "outcome": "true_positive",
+      "measurement": {
+        "expected": 0.001,
+        "unit": "rad",
+        "errorLimit": 1e-9,
+        "status": "within_error",
+        "source": "property_difference",
+        "actual": 0.0009999999999998899,
+        "absoluteError": 1.1015494072452725e-16
+      },
+      "identity": {
+        "expected": "joint",
+        "actual": "joint",
+        "status": "match"
+      },
+      "direction": {
+        "expected": {
+          "before": 1,
+          "after": 1.001
+        },
+        "status": "match",
+        "actual": [
+          1,
+          1.001
+        ],
+        "error": 0
+      },
+      "coverage": {
+        "method": "robot",
+        "state": "limited"
+      },
+      "changes": [
+        {
+          "category": "property_changed",
+          "name": "joint",
+          "field": "limit upper (rad)",
+          "before": "1",
+          "after": "1.001"
+        }
+      ],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 1
+    },
+    {
+      "id": "URDF/numeric-spelling",
+      "format": "URDF",
+      "settings": {
+        "base": "mm",
+        "head": "mm",
+        "tolerance": 0.001
+      },
+      "expected": {
+        "category": null,
+        "measurement": null
+      },
+      "outcome": "true_negative",
+      "measurement": null,
+      "identity": {
+        "status": "not_asserted"
+      },
+      "direction": {
+        "status": "not_asserted"
+      },
+      "coverage": {
+        "method": "robot",
+        "state": "limited"
+      },
+      "changes": [],
+      "remarks": [],
+      "undrawn": [],
+      "registration": null,
+      "elapsedMs": 1
+    }
+  ]
+}

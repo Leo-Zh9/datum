@@ -156,10 +156,10 @@ test("the job summary does not say more than the list", () => {
     return spawnSync("node", ["--no-warnings", "scripts/review.mjs", ...files], { encoding: "utf8" }).stdout;
   };
   try {
-    assert.match(say(stl(wide), stl(backwards(wide))), /\nNo changes found above 0\.15 mm\./);
+    assert.match(say(stl(wide), stl(backwards(wide))), /\nNo changes detected above 0\.15 mm in compared data\./);
     const text = say(stl(cube([5, 0])[0], inward(small)), stl(cube([5, 0])[0], small));
-    assert.match(text, /\nNo changes found above 0\.15 mm, but the file is not identical\./);
-    assert.doesNotMatch(text, /No changes found above 0\.15 mm\./);
+    assert.match(text, /\nNo changes detected above 0\.15 mm in compared data, but the file is not identical\./);
+    assert.doesNotMatch(text, /No changes detected above 0\.15 mm in compared data\./);
   } finally {
     rmSync(folder, { recursive: true });
   }

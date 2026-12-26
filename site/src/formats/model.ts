@@ -129,7 +129,7 @@ export async function model({ name, bytes }: Input, unit: Unit, reader: Reader):
       const faces = text.replace(/^[ \t]*(?:[lp]|usemtl\s).*/gm, "");
       checkGroups(faces);
       const scene = new OBJLoader(manager).parse(faces);
-      repairFaces(faces, scene);
+      repairFaces(faces, scene, scale);
       // The loader skips these lines. They can hold more of the model.
       const besides = text.match(/^[ \t]*(?!(?:#|(?:v|vt|vn|f|l|p|o|g|s|usemtl|mtllib)(?!\S)))\S.*/gm)?.join("\n");
       const used = text.match(/^[ \t]*usemtl\s.*/gm)?.map((line) => line.trim()).join("\n");

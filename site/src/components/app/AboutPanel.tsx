@@ -1,3 +1,4 @@
+import { coverageText } from "@/lib/coverage";
 import { BrowserLimits, ExactLimits } from "@/components/Limits";
 import { fmt } from "@/lib/format";
 import { noChanges, onlyRemarks, partsOf } from "@/lib/remarks";
@@ -50,6 +51,7 @@ export function AboutPanel({
       <section className="space-y-3">
         {sample && <p className="text-muted">{sample.summary}</p>}
         {!report.changes.length && !onlyRemarks(report) && <p>{noChanges(report, reg ? "other changes" : "changes")}.</p>}
+        {report.coverage && <p className="text-muted">{coverageText(report)}</p>}
         {exact && (
           <p className="text-muted">Computed with the exact STEP pipeline. Sample geometry is rendered as meshes.</p>
         )}

@@ -1,3 +1,4 @@
+import type { Coordinates } from "../approx/precision.ts";
 // Local import budgets. Public GitHub downloads and compressed 3MFs have separate limits.
 export const maxParts = 5_000;
 export const maxTriangles = 4_000_000;
@@ -13,7 +14,7 @@ export const together = (bytes: number, cores: number, room: boolean) => room &&
 // How long to wait for the second reader once the first file is read, which took `spent` ms. It started at the same time.
 export const patience = (spent: number, ratio: number) => 5_000 + 3 * spent * ratio;
 
-export const buffersOf = ({ parts }: { parts: { positions: Float32Array; index: Uint32Array }[] }) =>
+export const buffersOf = ({ parts }: { parts: { positions: Coordinates; index: Uint32Array }[] }) =>
   [...new Set(parts.flatMap((p) => [p.positions.buffer, p.index.buffer]))];
 
 export function sizeError(file: { name: string; size: number }) {

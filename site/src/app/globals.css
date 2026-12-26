@@ -542,6 +542,9 @@ dialog::backdrop {
   border-bottom: var(--rule);
   position: relative;
 }
+.changes li.coverage-footer {
+  border-bottom: 0;
+}
 .change {
   display: grid;
   width: 100%;
