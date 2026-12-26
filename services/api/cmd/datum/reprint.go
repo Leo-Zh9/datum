@@ -20,7 +20,6 @@ import (
 	"github.com/Leo-Zh9/datum/services/api/internal/diff"
 	"github.com/Leo-Zh9/datum/services/api/internal/extraction"
 	"github.com/Leo-Zh9/datum/services/api/internal/geomexec"
-	"github.com/Leo-Zh9/datum/services/api/internal/graph"
 	"github.com/Leo-Zh9/datum/services/api/internal/report"
 	"github.com/Leo-Zh9/datum/services/api/internal/stl"
 )
@@ -330,13 +329,6 @@ func (p *prints) list(folder, from, base, head string) error {
 	}
 
 	q := ah.Quantities()
-	// errTo: how far an STL's measurements are from a part's (relative volume plus area).
-	errTo := func(f *stlFile, p *extraction.Props) float64 {
-		if p == nil {
-			return math.Inf(1)
-		}
-		return rel(f.Shape.Volume, p.Volume) + rel(f.Shape.Area, p.Area)
-	}
 	type line struct{ part, why, stls string }
 	files := func(paths []string) string {
 		quoted := make([]string, len(paths))
@@ -345,7 +337,7 @@ func (p *prints) list(folder, from, base, head string) error {
 		}
 		return strings.Join(quoted, ", ")
 	}
-	var reprint, caughtUp, stale, noSTL, unknown []line
+	var changedPrints, unchangedPrints, stale, noSTL, unknown []line
 	explained := map[string]bool{}
 	for _, c := range rep.Changes {
 		unmatched := c.Level == "definition" && c.Category == diff.UnresolvedIdentity && ah.Defs[c.Head].Kind == "part"
@@ -385,64 +377,29 @@ func (p *prints) list(folder, from, base, head string) error {
 		}
 		name := fmt.Sprintf("%s (×%d)", report.Code(d.Name), q[c.Head])
 		now := match(d.Props)
-		// Keep only the closest STL (to either shape), and exact ties such as mirrored pairs.
-		if len(now) > 1 {
-			best := math.Inf(1)
-			score := map[string]float64{}
-			for _, p := range now {
-				e := errTo(stls[p], d.Props)
-				if c.Category == diff.GeometryModified {
-					e = math.Min(e, errTo(stls[p], ab.Defs[c.Base].Props))
-				}
-				score[p] = e
-				best = math.Min(best, e)
+		for _, path := range now {
+			explained[path] = true
+			row := line{name, why, report.Code(path)}
+			if changedInGit[path] {
+				changedPrints = append(changedPrints, row)
+			} else {
+				unchangedPrints = append(unchangedPrints, row)
 			}
-			var keep []string
-			for _, p := range now {
-				if score[p] <= best+1e-4 {
-					keep = append(keep, p)
-				}
-			}
-			now = keep
 		}
-		if len(now) > 0 {
-			var changed, same []string
-			for _, p := range now {
-				explained[p] = true
-				if changedInGit[p] {
-					changed = append(changed, p)
-				} else {
-					same = append(same, p)
-				}
-			}
-			if len(changed) > 0 {
-				reprint = append(reprint, line{name, why, files(changed)})
-			}
-			for _, p := range same {
-				f := stls[p]
-				eNew := errTo(f, d.Props)
-				eOld := math.Inf(1)
-				if c.Category == diff.GeometryModified {
-					eOld = errTo(f, ab.Defs[c.Base].Props)
-				}
-				detail := fmt.Sprintf("STL volume %.1f mm³; part before %s, after %.1f", f.Shape.Volume, volOf(ab, c.Base), d.Props.Volume)
-				if eNew <= eOld {
-					// The STL already had the new shape at REV1: the old STEP was behind it.
-					caughtUp = append(caughtUp, line{name, detail, report.Code(p)})
-				} else {
-					stale = append(stale, line{name, detail, report.Code(p)})
-				}
-			}
-			continue
-		}
+		var oldOnly []string
 		if c.Category == diff.GeometryModified {
-			if old := match(ab.Defs[c.Base].Props); len(old) > 0 {
-				for _, p := range old {
-					explained[p] = true
+			for _, path := range match(ab.Defs[c.Base].Props) {
+				if _, present := slices.BinarySearch(now, path); !present {
+					explained[path] = true
+					oldOnly = append(oldOnly, path)
 				}
-				stale = append(stale, line{name, "STEP changed, but this STL still has the old shape", files(old)})
-				continue
 			}
+			if len(oldOnly) > 0 {
+				stale = append(stale, line{name, "Size fits the previous revision only", files(oldOnly)})
+			}
+		}
+		if len(now) > 0 || len(oldOnly) > 0 {
+			continue
 		}
 		noSTL = append(noSTL, line{name, why, ""})
 	}
@@ -454,9 +411,8 @@ func (p *prints) list(folder, from, base, head string) error {
 	}
 	sort.Strings(unexplained)
 
-	fmt.Printf("STL files in `%s` are tied to STEP parts by shape (volume within %.0f%%, surface area within %.0f%%), not by file name. Mirror-image parts match each other.\n\n",
-		p.Dir, stlVolumeTol*100, stlAreaTol*100)
-	fmt.Print("This check compares sizes only. It can miss a moved hole, a mirrored part and other changes that keep the size, also under **No reprint**. Look at the parts that changed before you decide.\n\n")
+	fmt.Printf("Candidates in %s are within %.0f%% of the STEP volume and %.0f%% of its surface area. A moved hole or a mirrored part can have the same measurements. Compare the surfaces before printing.\n\n",
+		report.Code(p.Dir), stlVolumeTol*100, stlAreaTol*100)
 	missing := "not printed, or the STL is missing"
 	if n := len(unread); n > 0 {
 		more := ""
@@ -477,9 +433,9 @@ func (p *prints) list(folder, from, base, head string) error {
 		}
 		fmt.Println()
 	}
-	table("Reprint (the STL changed and so did the part)", reprint, "STL")
-	table("No reprint: the STEP caught up with an STL that did not change (the old STEP disagreed with the STL)", caughtUp, "STL, unchanged")
-	table("STL looks out of date: the part changed in the STEP, the STL still has the old shape", stale, "STL")
+	table("Changed STL files to review", changedPrints, "STL")
+	table("Unchanged STL files to verify", unchangedPrints, "STL, unchanged")
+	table("Possible outdated prints", stale, "STL")
 	table("Changed parts with no matching STL ("+missing+")", noSTL, "STL")
 	table("Not known (the part may or may not have changed)", unknown, "STL")
 	if len(unexplained) > 0 {
@@ -489,7 +445,7 @@ func (p *prints) list(folder, from, base, head string) error {
 		}
 		fmt.Println()
 	}
-	if len(reprint)+len(caughtUp)+len(stale)+len(noSTL)+len(unknown)+len(unexplained) == 0 {
+	if len(changedPrints)+len(unchangedPrints)+len(stale)+len(noSTL)+len(unknown)+len(unexplained) == 0 {
 		fmt.Println("No print to make again was found.")
 	}
 	return nil
@@ -501,11 +457,4 @@ func rel(a, b float64) float64 {
 		return 0
 	}
 	return math.Abs(a-b) / m
-}
-
-func volOf(a *graph.Assembly, key string) string {
-	if d, ok := a.Defs[key]; ok && d.Props != nil {
-		return fmt.Sprintf("%.1f", d.Props.Volume)
-	}
-	return "none"
 }

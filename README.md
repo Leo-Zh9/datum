@@ -69,7 +69,7 @@ Settings go below the last line:
           stl-dir: prints
 ```
 
-STL and OBJ files are read as millimetres, unless you set `unit` to `cm`, `m` or `in`. With `stl-dir`, the job summary lists the prints that a changed STEP file affects. It matches them by size, so it can miss a moved hole. Pull requests from forks get only the job summary. In a private repository, runs use your Actions minutes. Lower `timeout-minutes` and `DATUM_TIME_LIMIT` to cap them. The [review guide](docs/github-review.md) has every setting.
+STL and OBJ files are read as millimetres, unless you set `unit` to `cm`, `m` or `in`. With `stl-dir`, the job summary lists candidate prints by volume and surface area. Compare their surfaces to verify changes such as a moved hole. Pull requests from forks get only the job summary. In a private repository, runs use your Actions minutes. Lower `timeout-minutes` and `DATUM_TIME_LIMIT` to cap them. The [review guide](docs/github-review.md) has every setting.
 
 ## Formats
 

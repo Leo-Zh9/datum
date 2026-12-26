@@ -221,8 +221,8 @@ esac
 	old, now := box(10, 10, 10), box(10, 10, 20)
 	lfs := func(id string) string { return gitLFSPointer + "oid sha256:" + id + "\nsize 684\n" }
 	type files map[string]string // the prints; "a.step" is the part when it is not the usual one
-	const limit = "This check compares sizes only. It can miss a moved hole, a mirrored part and other changes that keep the size, also under **No reprint**."
-	const stale, reprint, none = "**STL looks out of date", "**Reprint (the STL changed", "**Changed parts with no matching STL (not printed, or the STL is missing"
+	const limit = "Compare the surfaces before printing."
+	const stale, reprint, none = "**Possible outdated prints", "**Changed STL files to review", "**Changed parts with no matching STL (not printed, or the STL is missing"
 	for i, c := range []struct {
 		name         string
 		before, head files
@@ -235,7 +235,11 @@ esac
 		{"updated", files{"a.stl": old}, files{"a.stl": now}, "", []string{reprint, "| `prints/a.stl` |"}, []string{stale}, 0, ""},
 		// As in the fixtures c15 (mirrored bracket) and c16 (hole moved), where the print has the old shape.
 		{"edit that keeps volume and area", files{"a.stl": old}, files{"a.step": "1000.0 600", "a.stl": old}, "",
-			[]string{"**No reprint: ", "| `prints/a.stl` |", limit}, []string{stale, reprint}, 0, ""},
+			[]string{"**Unchanged STL files to verify", "| `prints/a.stl` |", limit}, []string{"No reprint", stale, reprint}, 0, ""},
+		{"both revisions have candidates", files{"old.stl": old, "new.stl": now}, files{"old.stl": old, "new.stl": now}, "",
+			[]string{stale, "**Unchanged STL files to verify", "| `prints/old.stl` |", "| `prints/new.stl` |"}, []string{"No reprint"}, 0, ""},
+		{"several close sizes", files{"exact.stl": now, "near.stl": box(10, 10, 19.9)}, files{"exact.stl": now, "near.stl": box(10, 10, 19.9)}, "",
+			[]string{"**Unchanged STL files to verify", "| `prints/exact.stl` |", "| `prints/near.stl` |"}, []string{"No reprint"}, 0, ""},
 		{"no clear answer", files{"a.stl": old}, files{"a.step": "1000.0 600", "a.stl": old}, "",
 			[]string{limit, "**Not known (", "| `cover` | the shape check gave no clear answer | `prints/a.stl` |"}, []string{"No print to make"}, 0, `"category":"geometry_inconclusive","level":"definition","base":"d1","head":"d1"`},
 		{"other name", files{"a.stl": old}, files{"a.step": "1000.0 600", "a.stl": old}, "", []string{limit, "\nNo print to make again was found.\n"}, []string{"**Not known"}, 0, `"category":"metadata_changed","level":"definition","base":"d1","head":"d1"`},
