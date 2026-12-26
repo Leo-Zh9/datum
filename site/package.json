@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test scripts/*.test.mjs",
     "eval": "node scripts/eval-fixtures.ts",
-    "test:browser": "node scripts/check-review.mjs"
+    "test:browser": "node scripts/check-review.mjs",
+    "eval:accuracy": "node scripts/accuracy/run.mjs"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

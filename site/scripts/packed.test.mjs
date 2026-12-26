@@ -2,13 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
-import { zipSync, strToU8 } from "fflate";
+import { strToU8, zipSync } from "fflate";
 import occt from "occt-import-js";
 import { compare } from "../src/formats/compare.ts";
 import { outlined } from "../src/formats/cuts.ts";
 import { freshWhenFull } from "../src/formats/model.ts";
 import { defaults, ext } from "../src/formats/settings.ts";
 import { CUT, open, pack, parse, unpack, Unreadable } from "../src/lib/packed.ts";
+import { openResult } from "../src/lib/checkResult.ts";
 
 const read = (path) => new Uint8Array(readFileSync(new URL(path, import.meta.url)));
 const file = (name, from) => ({ name, bytes: typeof from === "string" ? new TextEncoder().encode(from) : from });
@@ -104,9 +105,8 @@ test("a 3MF review retains disabled print item remarks through packing and valid
   const was = await review(make("1"), make("0"));
   const remark = was.report.remarks.find(({ kind }) => kind === "printable_items");
   assert.deepEqual(remark, { kind: "printable_items", differs: true, text: "Build items disabled for printing: 0 before, 1 after." });
-  assert.deepEqual(open(pack(was)).report.remarks, was.report.remarks);
+  assert.deepEqual(openResult(pack(was)).report.remarks, was.report.remarks);
 });
-
 const built = new Map();
 const finished = (name) => {
   const [files, , settings] = pairs[name];

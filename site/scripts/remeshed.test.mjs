@@ -318,8 +318,9 @@ test("pads that moved a little are said beside a new name of the part", async ()
   assert.deepEqual(report.changes.map((c) => [c.category, c.field]), [["metadata_changed", "name"]]);
   // The list of a preview, and that of files whose remarks are on the page already.
   const text = "The surfaces differ by up to 0.05 mm (50 µm), too little to be listed as a change at the threshold of 0.15 mm. A surface threshold of 0.001 mm shows where.";
-  assert.deepEqual(besideRows(report), { heading: "Only differences below the threshold", text });
-  assert.deepEqual(besideRows(report, true), { heading: "Only differences below the threshold", text: "" });
+  const scope = "Mesh comparison uses surface samples and geometric checks, not proof of complete surface equivalence.";
+  assert.deepEqual(besideRows(report), { heading: "Reported: differences below the threshold", text: text + " " + scope });
+  assert.deepEqual(besideRows(report, true), { heading: "Reported: differences below the threshold", text: scope });
   assert.deepEqual(besideRows({ threshold_mm: 0.15 }), { heading: "No design changes found above 0.15 mm", text: "" });
 });
 

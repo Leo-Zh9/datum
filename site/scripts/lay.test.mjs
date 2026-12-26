@@ -58,7 +58,9 @@ async function run(old, now, place) {
 test("an edit is found in a part that moved or turned, and measured where the part is now", async () => {
   const one = plate(60, 40, 5, [[45, 28, 1.7]]), wide = plate(60, 40, 5, [[45, 28, 2.1]]);
   assert.equal(await run(flange(1.7), flange(2.5), at(50)), "edited 0.8, moved 50");
-  assert.equal(await run(plate(200, 200, 5), plate(200, 200, 5, [[60, 40, 1.5]]), at(10)), "edited 2.4, moved 10");
+  // After alignment, the added through-hole wall lies 2.5 mm from the
+  // nearest original top/bottom face at mid-depth; the old sampling undercounted it.
+  assert.equal(await run(plate(200, 200, 5), plate(200, 200, 5, [[60, 40, 1.5]]), at(10)), "edited 2.5, moved 10");
   for (const degrees of [35, 90]) assert.match(await run(one, wide, at(0, 0, 0, 0, 0, degrees)), /^edited 0\.4, moved \d+ turned$/);
   assert.match(await run(one, wide, at(31, -12, 7, 63, -40, 132)), /^edited 0\.4, moved \d+ turned$/);
 });
@@ -196,7 +198,7 @@ test("a model that turned as a whole is one line, and other changes are told apa
   const turn = at(700, 40, 0, 0, 0, 90), tilt = at(-90, 300, 20, 30, 50, 170);
   for (const move of [turn, tilt]) {
     const { said, rows, scene } = await go(standing, by(move));
-    assert.match(said, /^Whole model moved [\d.]+ mm · [\d.]+°\. No other changes found above 0\.15 mm\.$/);
+    assert.match(said, /^Whole model moved [\d.]+ mm · [\d.]+°\. No other changes detected above 0\.15 mm in compared data\.$/);
     assert.deepEqual(rows, []);
     // The viewer lays the new model over the old one with this. The old one stays as it is in the file.
     const e = move.elements, want = [0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c) => e[4 * c + r]));
@@ -238,7 +240,7 @@ test("a turn that explains more parts than a shift is preferred", async () => {
   const by = (move, parts) => parts.map(([shape, place, name]) => [shape, move.clone().multiply(place), name]);
   // The posts alone would also fit after a shift.
   const frame = [...posts, [plate(100, 100, 5), at(-50, -50, 60)], [block(20, 30, 8), at(-30, -20, 65)], [angle(60).scale(0.2, 0.2, 0.2), at(10, 5, 65)]];
-  assert.match(await go(frame, by(turn, frame)), /^Whole model moved [\d.]+ mm · 90°\. No other changes found above 0\.15 mm\.$/);
+  assert.match(await go(frame, by(turn, frame)), /^Whole model moved [\d.]+ mm · 90°\. No other changes detected above 0\.15 mm in compared data\.$/);
   assert.match(await go(frame, by(at(300, 40), frame)), /^Whole model moved 302\.655 mm\. No/);
 });
 

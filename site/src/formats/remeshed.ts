@@ -1,3 +1,4 @@
+import { numericNoise } from "../approx/precision.ts";
 import { Box3, BufferAttribute, BufferGeometry, Vector3 } from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { nearestOn } from "../approx/nearest.ts";
@@ -121,9 +122,11 @@ export function remeshed(a: ParsedPart, b: ParsedPart, offset: number[], points:
   const shift = new Vector3().fromArray(offset);
   const hit = { point: new Vector3(), distance: 0, faceIndex: 0 }, moved = new Vector3(), away = new Vector3();
   // Rounding in the files is no edit.
-  const reach = Math.max(...[a, b].map(({ positions: p }) => p.reduce((most, v) => Math.max(most, Math.abs(v)), 0)));
+  let reach = 0;
+  for (const { positions } of [a, b]) for (const v of positions) reach = Math.max(reach, Math.abs(v));
   const box = new Box3().setFromArray(a.positions).getSize(new Vector3());
-  const noise = Math.min(0.002, 1e-4 * box.length()) + 2e-6 * reach;
+  const precise = a.positions instanceof Float64Array || b.positions instanceof Float64Array;
+  const noise = Math.min(0.002, 1e-4 * box.length()) + (precise ? numericNoise(a.positions, b.positions) : 2e-6 * reach);
   const [one, two] = [side(a, noise), side(b, noise)];
   let gap = 0, explained = true, samples = 0;
   const look = (distance: boolean) => {

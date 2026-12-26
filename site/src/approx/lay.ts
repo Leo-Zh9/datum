@@ -3,11 +3,12 @@
 
 import { BufferAttribute, BufferGeometry, Vector3 } from "three";
 import { MeshBVH } from "three-mesh-bvh";
+import { compact, type Coordinates } from "./precision.ts";
 import { nearestOn } from "./nearest.ts";
 import { spread } from "../formats/spread.ts";
 
 export interface Body {
-  positions: Float32Array;
+  positions: Coordinates;
   index: Uint32Array;
   c: number[]; // centre
   axes: number[][]; // principal axes, a right-handed frame
@@ -51,10 +52,10 @@ function turn(from: number[][], to: number[][], p: number[], q: number[]): Pose 
   return { r, t: sub(q, r.map((row) => dot(row, p))) };
 }
 
-export function place(positions: Float32Array, pose: Pose) {
-  const out = new Float32Array(positions.length);
+export function place(positions: Coordinates, pose: Pose) {
+  const out = new Float64Array(positions.length);
   for (let i = 0; i < out.length; i += 3) out.set(apply(pose, at(positions, i / 3)), i);
-  return out;
+  return positions instanceof Float64Array ? out : compact(out);
 }
 
 const frame = (p: number[], q: number[]) => {
@@ -77,7 +78,7 @@ export function sameMesh(a: Pick<Body, "positions" | "index">, b: Pick<Body, "po
   };
   const i = furthest((v) => dot(v, v)), far = unit(sub(at(p, i), at(p, 0)));
   const j = furthest((v) => { const c = cross(far, v); return dot(c, c); });
-  const side = (m: Float32Array) => frame(sub(at(m, i), at(m, 0)), sub(at(m, j), at(m, 0)));
+  const side = (m: Coordinates) => frame(sub(at(m, i), at(m, 0)), sub(at(m, j), at(m, 0)));
   const pose = turn(side(p), side(q), at(p, 0), at(q, 0));
   let gap = 0;
   for (let k = 0; k < n; k++) {
@@ -87,7 +88,7 @@ export function sameMesh(a: Pick<Body, "positions" | "index">, b: Pick<Body, "po
   return { pose, gap };
 }
 
-const area = (p: Float32Array, a: number, b: number, c: number) => scale(cross(sub(at(p, b), at(p, a)), sub(at(p, c), at(p, a))), 0.5);
+const area = (p: Coordinates, a: number, b: number, c: number) => scale(cross(sub(at(p, b), at(p, a)), sub(at(p, c), at(p, a))), 0.5);
 
 // Points spread evenly over the surface, and as many centres of triangles or fewer. Those are dense at
 // small shapes: the corners of a hole all lie on the flat faces, which a part without it has too.

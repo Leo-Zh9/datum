@@ -113,6 +113,7 @@ const stored = record<Stored>({
   timing: maybe(text(200)),
   report: record<Report>({
     mode: only("exact", "approximate"),
+    coverage: maybe(record({ method: only("mesh", "drawing", "robot"), state: only("limited", "partial", "inconclusive"), parsed_triangles_match: maybe(only(true)) })),
     registration: orNull(record<Registration>({
       translation_mm: list(amount, 3, 3), rotation_deg: amount, agreeing_occurrences: count, next_largest_group: count, of_occurrences: count, drawing: maybe(only(true)),
     })),

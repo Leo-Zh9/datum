@@ -22,7 +22,9 @@ export function records(base: Document, head: Document) {
   };
   function attach(item: RecordItem | undefined, side: Side) {
     return (item?.parts ?? []).map((p) => {
-      const g = scene.meshes.push({ positions: p.positions, index: p.index }) - 1;
+      // Drawings and semantic records keep their existing world-space preview contract.
+      const positions = p.positions instanceof Float32Array ? p.positions : new Float32Array(p.positions);
+      const g = scene.meshes.push({ positions, index: p.index }) - 1;
       return (
         scene[side].push({
           g,
