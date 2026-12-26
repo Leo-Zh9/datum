@@ -8,7 +8,7 @@ import type { Helpers } from "./helpers.ts";
 import { nameCounter } from "./unfold.ts";
 import { Unsupported } from "./unsupported.ts";
 
-type Ref = { id: string; m: Matrix4; path?: string };
+type Ref = { id: string; m: Matrix4; path?: string; disabled?: boolean };
 type Object3MF = { name: string; unnamed: boolean; p: number[]; index: number[]; refs: Ref[] };
 type Model3MF = ReturnType<typeof read>;
 const scales = new Map(
@@ -54,6 +54,14 @@ const dates = /<metadata name="(?:Creation|Modification)Date"[^<>]*>[^<]*<\/meta
 const plain = /<vertex(?:\s+[xyz]="[^"<>]*"){3}\s*\/>\s*|<triangle(?:\s+v[123]="[^"<>]*"){3}\s*\/>\s*/g;
 const core = new Set(["model", "metadata", "metadatagroup", "resources", "basematerials", "base", "object", "mesh",
   "vertices", "triangles", "components", "component", "build", "item"]);
+// Skip leading XML declaration, processing instructions and comments before stripping a known parsed
+// unit attribute at real attribute boundaries on the root <model> opening tag (never inside quoted values).
+const rootModel = /^((?:\s|<!--[\s\S]*?-->|<\?[\s\S]*?\?>)*)(<model(?=\s|>)(?:"[^"]*"|'[^']*'|[^>"'])*>)/;
+const modelAttr = /\s+([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+const stripModelUnit = (source: string) =>
+  source.replace(rootModel, (_, prefix: string, tag: string) =>
+    prefix + tag.replace(modelAttr, (match, attr: string, dq: string | undefined, sq: string | undefined) =>
+      attr === "unit" && scales.has(dq ?? sq ?? "") ? "" : match));
 
 function besides(bytes: Uint8Array) {
   const latin1 = new TextDecoder("latin1"); // one character for each byte
@@ -75,7 +83,7 @@ function besides(bytes: Uint8Array) {
       left = text;
     if (isModel.test(name)) {
       text = text.replace(dates, "");
-      left = text.replace(plain, "");
+      left = stripModelUnit(text.replace(plain, ""));
       for (const [, tag] of left.matchAll(/<\/?([\w:.-]+)/g)) if (!core.has(tag)) numbered = true;
     } else if (!packaging.test(name)) numbered = true;
     whole.push(name, String(text.length), text);
@@ -97,7 +105,8 @@ function read(model: Uint8Array) {
     throw new Error("Unsupported XML declaration.");
   });
   parser.on("opentag", ({ name, attributes: a }) => {
-    switch (name.split(":").pop()) {
+    const element = name.split(":").pop();
+    switch (element) {
       case "model":
         scale = scales.get(a.unit ?? "millimeter") ?? 0;
         if (!scale) throw new Error("Unsupported 3MF unit.");
@@ -126,6 +135,8 @@ function read(model: Uint8Array) {
         break;
       case "component":
       case "item": {
+        const printable = element === "item" ? a.printable?.trim() : undefined;
+        if (printable !== undefined && !["0", "1", "false", "true"].includes(printable)) refuse();
         const paths = Object.keys(a).filter((k) => k.endsWith(":path"));
         if (paths.some((k) => !production.includes(k.slice(0, -5)))) refused = "External 3MF components are unsupported.";
         const m = new Matrix4();
@@ -133,7 +144,7 @@ function read(model: Uint8Array) {
           const t = numbers(a.transform, 12);
           m.set(t[0], t[3], t[6], t[9], t[1], t[4], t[7], t[10], t[2], t[5], t[8], t[11], 0, 0, 0, 1);
         }
-        (current?.refs ?? build).push({ id: a.objectid, m, path: a[paths[0]] });
+        (current?.refs ?? build).push({ id: a.objectid, m, path: a[paths[0]], disabled: printable === "0" || printable === "false" });
         break;
       }
     }
@@ -275,7 +286,14 @@ export function threeMF(bytes: Uint8Array) {
     for (const child of o.refs) visit(child, at, transform, [...path, name], copy, top ?? ref.id, within);
   }
   const copies = new Map<string, number>(); // how many objects of a name there were before, as in two cubes
+  let disabledItems = 0;
   for (const item of build) {
+    if (item.disabled) {
+      const from = item.path === undefined ? root : models.get(item.path.toLowerCase());
+      if (!from?.objects.has(item.id)) refuse();
+      disabledItems++;
+      continue;
+    }
     const copied = first(item.id),
       name = names.get(copied?.id ?? item.id) ?? "",
       copy = copies.get(name) ?? 0;
@@ -284,5 +302,5 @@ export function threeMF(bytes: Uint8Array) {
     else visit(item, root, new Matrix4(), [], copy);
   }
   const text = besides(bytes);
-  return { parts, helpers, warning, besides: text, unread: { what: "Colors, materials and slicer settings", text } };
+  return { parts, helpers, disabledItems, warning, besides: text, unread: { what: "Colors, materials and slicer settings", text } };
 }

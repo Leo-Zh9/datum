@@ -80,14 +80,22 @@ export interface Registration {
 
 // Something to say that is not in the list of changes.
 export interface Remark {
-  kind: "below_threshold" | "left_out" | "not_compared" | "open_mesh" | "large_surface" | "loose_surfaces" | "fewer_decimals" | "check_files"; // the last one points to a mistake in the choice of files
+  kind: "below_threshold" | "printable_items" | "left_out" | "not_compared" | "open_mesh" | "large_surface" | "loose_surfaces" | "fewer_decimals" | "check_files"; // the last one points to a mistake in the choice of files
   text: string;
   differs: boolean; // a difference was found or cannot be ruled out, so no text may say "no changes"
   parts?: { name: string; count: number; mm: number }[]; // the parts it counts, by name, with the largest difference first
 }
 
+// Coverage describes the scope of an analysis, not whether it found changes.
+export interface Coverage {
+  method: "mesh" | "drawing" | "robot";
+  state: "limited" | "partial" | "inconclusive";
+  parsed_triangles_match?: true;
+}
+
 export interface Report {
   mode: "exact" | "approximate";
+  coverage?: Coverage; // absent in older reports and reports from the native STEP engine
   registration: Registration | null;
   reframed_placements: number;
   symmetric_spins: number;

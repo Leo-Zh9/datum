@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 from OCP.BRep import BRep_Builder, BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface
-from OCP.BRepAlgoAPI import BRepAlgoAPI_Fuse
+from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Fuse
 from OCP.BRepBuilderAPI import (
     BRepBuilderAPI_Copy,
     BRepBuilderAPI_MakeEdge,
@@ -654,3 +654,142 @@ def test_an_edit_of_a_cone_that_is_not_drawn():
     assert states(slanted, countersunk()) == states(slanted, moved(countersunk(slant=1e-14), 30)) == {"equivalent"}
     for edited in ((3.205, 1.5), (3.22, 1.5), (3.2, 1.52), (3.3, 1.5)):
         assert states(slanted, countersunk(*edited, slant=1e-14)) == {"different"}
+
+
+def chip(mark=(-3.5, 3.5), second=None, size=(0.5, 0.5)):
+    """A square package, 10 x 10 x 1 mm around the z axis, with a pocket of 0.05 mm in its top:
+    round, or a rectangle when the two sizes differ. second adds a smaller round pocket.
+    The pockets are too small to tell the moments of inertia apart."""
+    x, y, (w, h) = *mark, size
+    pocket = rod(w, 1, (x, y, 0.95)) if w == h else box(w, h, 1, (x - w / 2, y - h / 2, 0.95))
+    shape = cut(box(10, 10, 1, (-5, -5, 0)), pocket, *([rod(0.3, 1, (*second, 0.95))] if second else []))
+    assert not equivalence._alignments(part_properties(shape), part_properties(shape))[1]
+    return shape
+
+
+def turn_between(a, b):
+    """Degrees by which b has to turn to lie on a."""
+    return math.degrees(equivalence._angle(alignment(a, b)))
+
+
+@pytest.mark.parametrize("to", [
+    (-3.0, 3.5), (-3.498, 3.5),
+    (-4.2, math.sqrt(24.5 - 4.2 ** 2)),  # as far from the middle as before
+])
+def test_a_mark_that_moved_on_a_square_part(to):
+    # No moment of inertia tells how a square part lies. Its flat sides do.
+    assert states(chip(), chip(to)) == {"different"}
+
+
+def test_a_hole_that_moved_in_a_square_part():
+    assert states(drill(box(10, 10, 2.5), (5, 5, 2)), drill(box(10, 10, 2.5), (5.5, 5, 2))) == {"different"}
+    assert states(drill(box(10, 10, 2.5), (5, 5, 2)), drill(box(10, 10, 2.5), (5.0005, 5, 2))) == {"equivalent"}
+
+
+def test_two_square_parts_of_equal_mass():
+    # The same pocket lengthwise and crosswise: volume, area and the moments are the same.
+    assert states(chip((-3, 2), size=(0.5, 0.25)), chip((-3, 2), size=(0.25, 0.5))) == {"different"}
+
+
+@pytest.mark.parametrize("angle", [90, 180, 37])
+def test_a_square_part_that_was_turned_is_the_same_part(angle):
+    for at in ((0, 0, 0), (40, -3, 12)):
+        b = turned(chip(), angle, at, "z")
+        assert states(chip(), b) == {"equivalent"}
+        assert turn_between(chip(), b) == pytest.approx(angle, abs=1e-4)
+    m = alignment(moved(chip(), 30, -4, 2), chip())
+    assert np.array_equal(m[:3, :3], np.eye(3)) and m[:3, 3] == pytest.approx([30, -4, 2], abs=1e-6)
+
+
+def test_a_mark_in_the_next_corner_is_the_part_turned():
+    # In place only the mark differs, as after an edit. But this is the same part, a quarter turn on.
+    assert states(chip(), chip((3.5, 3.5))) == {"equivalent"}
+    assert turn_between(chip(), chip((3.5, 3.5))) == pytest.approx(90, abs=1e-4)
+
+
+def test_the_mirror_image_of_a_square_part():
+    a, image = chip(second=(3.5, 3.5)), chip((3.5, 3.5), second=(-3.5, 3.5))
+    assert states(a, image) == states(a, placed(image, random.Random(6))) == {"different"}
+
+
+def split_top(shape, start, end):
+    """The shape with its top face cut in two along a line."""
+    faces = equivalence._Faces(shape)
+    top = next(f for f, c in zip(faces.faces, faces.centres) if c[2] > 0.99)
+    split = BRepFeat_SplitShape(shape)
+    split.Add(BRepBuilderAPI_MakeWire(BRepBuilderAPI_MakeEdge(gp_Pnt(*start, 1), gp_Pnt(*end, 1)).Edge()).Wire(), top)
+    split.Build()
+    return split.Shape()
+
+
+def test_a_turned_square_part_whose_faces_are_cut_differently():
+    # The planes are the same however a file cuts them into faces. The face centres are not.
+    a = split_top(chip(), (-5, 0), (5, 0))
+    b = split_top(turned(chip(), 90, (0, 0, 0), "z"), (-5, 1), (5, 1))
+    assert part_properties(a)["faces"] == part_properties(b)["faces"] == part_properties(chip())["faces"] + 1
+    assert len(equivalence._flat_faces(a, np.array(part_properties(a)["centroid"]))) == 7  # six sides and the pocket
+    assert states(a, b) == {"equivalent"}
+    assert states(a, split_top(turned(chip((-3, 3.5)), 90, (0, 0, 0), "z"), (-5, 1), (5, 1))) == {"different"}
+
+
+def test_a_free_form_face_leaves_a_square_part_undecided():
+    # Such a face may be flat without a plane to read, and the kernel does not always find the distance to it.
+    # Here it is the wall of the hole, then the wall and the floor of the pocket, then every face.
+    for a, b in ((cut(box(10, 10, 2.5), nurbs(rod(2, 20, (x, 5, -5)))) for x in (5, 5.5)),
+                 (cut(box(10, 10, 1, (-5, -5, 0)), nurbs(rod(0.5, 1, (x, 3.5, 0.95)))) for x in (-3.5, -3.0)),
+                 (chip(), nurbs(chip((-3.0, 3.5))))):
+        assert states(a, b) == {"inconclusive"}
+    assert states(chip(), nurbs(turned(chip(), 90, (0, 0, 0), "z"))) == {"equivalent"}
+
+
+def prism(sides, radius, height):
+    corners = [gp_Pnt(radius * math.cos(2 * math.pi * i / sides), radius * math.sin(2 * math.pi * i / sides), 0) for i in range(sides)]
+    wire = BRepBuilderAPI_MakeWire()
+    for start, end in zip(corners, corners[1:] + corners[:1]):
+        wire.Add(BRepBuilderAPI_MakeEdge(start, end).Edge())
+    return BRepPrimAPI_MakePrism(BRepBuilderAPI_MakeFace(wire.Wire()).Face(), gp_Vec(0, 0, height)).Shape()
+
+
+@pytest.mark.parametrize("part", [
+    lambda x: drill(rod(20, 3, (0, 0, 0)), (x, 0, 2), (-2.5, 4.330127, 2), (-2.5, -4.330127, 2)),  # round: no two flat faces across each other
+    lambda x: drill(prism(60, 10, 3), (x, 0, 2), (-2.5, 4.330127, 2), (-2.5, -4.330127, 2)),  # more turns fit than are tried
+])
+def test_parts_whose_turn_cannot_be_known_stay_undecided(part):
+    assert equivalence._flat_turns(part(5), part_properties(part(5)), part(5.05), part_properties(part(5.05))) is None
+    assert states(part(5), part(5.05)) == {"inconclusive"}
+    assert states(part(5), turned(part(5), 37, (0, 0, 0), "z")) == {"equivalent"}
+
+
+def test_a_kernel_failure_on_the_flat_faces_leaves_a_square_part_undecided(monkeypatch):
+    def fail(*args):
+        raise RuntimeError("kernel")
+    monkeypatch.setattr(equivalence, "_flat_turns", fail)
+    assert states(chip(), chip((-3.0, 3.5))) == {"inconclusive"}
+
+
+def test_a_square_part_in_a_rounded_file_stays_undecided():
+    # Its planes are not where those of the part were, and the rounding moves every face a little.
+    part = chip((-3.4567, 3.5123))
+    for b in (part, turned(part, 90, (0, 0, 0), "z")):
+        assert "different" not in states(off_grid(part), rounded(off_grid(b), 3))
+    edited = rounded(off_grid(chip((-3.4467, 3.5123))), 3)
+    assert equivalence.written_step(edited) == 0.001
+    assert states(off_grid(part), edited) == {"inconclusive"}
+
+
+def test_a_failed_boolean_does_not_make_a_square_part_different(monkeypatch):
+    # The mark moved by half of face_tol, so the faces agree. The kernel finds no overlap, as it does
+    # for some faces that nearly coincide, and the finer comparison sees the 0.0005 mm.
+    monkeypatch.setattr(equivalence, "_volume", lambda shape: 0.0)
+    monkeypatch.setattr(equivalence, "surface_deviation", lambda a, b, m, budget, tol=0: (5e-4, m))
+    assert states(chip(), chip((-3.4995, 3.5))) == {"inconclusive"}
+
+
+def test_a_square_part_whose_faces_cannot_decide_gets_one_boolean(monkeypatch):
+    # A second pocket adds faces, and then the faces are not compared. Each further alignment
+    # would cost one more boolean and could not make the parts different.
+    booleans = []
+    monkeypatch.setattr(equivalence, "BRepAlgoAPI_Common", lambda *shapes: booleans.append(shapes) or BRepAlgoAPI_Common(*shapes))
+    a, b = chip(), cut(chip(), rod(1, 1, (3.5, 3.5, 0.95)))
+    assert compare(a, part_properties(a), "a", b, part_properties(b), "b")["state"] == "inconclusive"
+    assert len(booleans) == 1

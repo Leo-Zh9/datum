@@ -22,6 +22,7 @@ from OCP.Bnd import Bnd_OBB
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepGProp import BRepGProp
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
+from OCP.GeomAbs import GeomAbs_Cone, GeomAbs_Cylinder, GeomAbs_Plane, GeomAbs_Sphere, GeomAbs_Torus
 from OCP.GeomAPI import GeomAPI_ProjectPointOnSurf
 from OCP.gp import gp_Pnt, gp_Pnt2d, gp_Trsf
 from OCP.GProp import GProp_GProps
@@ -389,20 +390,89 @@ def surface_deviation(a: TopoDS_Shape, b: TopoDS_Shape, m: np.ndarray, budget: B
     return max(d1, d2), m
 
 
+def _flat_faces(shape: TopoDS_Shape, centre: np.ndarray) -> np.ndarray | None:
+    """The planes that the flat faces of a shape lie in: of each one the point nearest to centre,
+    seen from there. However a file cuts a flat side into faces, these are the same. A plane
+    through centre is left out. None when a face is free-form: it may be flat without a plane
+    to read, and the kernel does not always find the distance to such a face, on which the
+    comparison of the faces has to rely here. Cylinders, cones, spheres and tori are never flat."""
+    planes, exp = np.empty((0, 3)), TopExp_Explorer(shape, TopAbs_FACE)
+    while exp.More():
+        surface = BRepAdaptor_Surface(TopoDS.Face(exp.Current()))
+        exp.Next()
+        if surface.GetType() == GeomAbs_Plane:
+            normal, on = surface.Plane().Axis().Direction(), surface.Plane().Location()
+            normal = np.array([normal.X(), normal.Y(), normal.Z()])
+            foot = normal * ((np.array([on.X(), on.Y(), on.Z()]) - centre) @ normal)
+            if min(np.linalg.norm(np.vstack([planes, np.zeros(3)]) - foot, axis=1)) > limits.PLANE_TOL:
+                planes = np.vstack([planes, foot])
+        elif surface.GetType() not in (GeomAbs_Cylinder, GeomAbs_Cone, GeomAbs_Sphere, GeomAbs_Torus):
+            return None
+    return planes
+
+
+def _axes(u: np.ndarray, v: np.ndarray) -> np.ndarray:
+    """Right-handed axes as columns: the first along u, the third square to u and v."""
+    x, z = u / np.linalg.norm(u), np.cross(u, v) / np.linalg.norm(np.cross(u, v))
+    return np.column_stack([x, np.cross(z, x), z])
+
+
+def _flat_turns(a: TopoDS_Shape, pa: dict, b: TopoDS_Shape, pb: dict) -> list[np.ndarray] | None:
+    """Every rigid transform that takes the centre of mass of B to that of A and the planes of its
+    flat faces onto planes of A. If B is A in another place, the transform between them is one of
+    these, whatever the moments of inertia are. None when the list cannot be had: the numbers of
+    a file are rounded, so that its planes are not where those of the part were, a face is
+    free-form, no two flat faces lie across each other, as on round parts, or more than
+    PLANE_TURNS transforms fit. An empty list says that B is another part."""
+    ca, cb, tol = np.array(pa["centroid"]), np.array(pb["centroid"]), limits.PLANE_TOL
+    if written_step(a) or written_step(b):
+        return None
+    fa, fb = _flat_faces(a, ca), _flat_faces(b, cb)
+    if fa is None or fb is None or not len(fb):
+        return None
+    first = np.argmax(np.linalg.norm(fb, axis=1))  # the two that say most exactly how the part lies
+    beside = np.linalg.norm(np.cross(fb, fb[first]), axis=1) / np.linalg.norm(fb[first])
+    second = np.argmax(beside)
+    if beside[second] <= 10 * tol:
+        return None
+    alike = np.abs(np.linalg.norm(fb[[first, second]], axis=1)[:, None] - np.linalg.norm(fa, axis=1)) <= tol
+    turns, apart = [], np.linalg.norm(fb[first] - fb[second])
+    for u in fa[alike[0]]:
+        for v in fa[alike[1]]:
+            if abs(np.linalg.norm(u - v) - apart) <= 2 * tol:
+                m = np.eye(4)
+                m[:3, :3] = _axes(u, v) @ _axes(fb[first], fb[second]).T
+                m[:3, 3] = ca - m[:3, :3] @ cb
+                turns.append(m)
+    return turns if len(turns) <= limits.PLANE_TURNS else None
+
+
+def _own_axes(props: dict) -> bool:
+    """Whether the principal moments differ enough to say how the part lies."""
+    m = np.array(props["principal_moments"])
+    scale = max(abs(m).max(), 1e-12)
+    return all(abs(m[i] - m[j]) / scale > 1e-3 for i, j in ((0, 1), (1, 2), (0, 2)))
+
+
 def _alignments(pa: dict, pb: dict, a: TopoDS_Shape | None = None,
                 b: TopoDS_Shape | None = None) -> tuple[list[tuple[str, np.ndarray]], bool]:
     """Candidate rigid transforms taking B onto A. The second value is False when
-    the principal moments are nearly degenerate, so the candidate list cannot be
-    complete (any rotation about the repeated axis would also fit)."""
+    the principal moments are nearly degenerate and the flat faces do not make up for
+    them, so the candidate list cannot be complete (any rotation about the repeated
+    axis would also fit)."""
     cands = [("identity", np.eye(4))]
-    m = np.array(pa["principal_moments"])
-    scale = max(abs(m).max(), 1e-12)
-    complete = all(abs(m[i] - m[j]) / scale > 1e-3 for i, j in ((0, 1), (1, 2), (0, 2)))
+    complete = _own_axes(pa)
     fa, fb = _frame(pa), _frame(pb)
     for sx, sy in itertools.product((1, -1), (1, -1)):
         flip = np.diag([sx, sy, sx * sy, 1.0])
         cands.append((f"principal_axes({sx:+d},{sy:+d})", fa @ flip @ np.linalg.inv(fb)))
     if not complete and a is not None and b is not None:
+        try:
+            turns = _flat_turns(a, pa, b, pb)
+        except Exception:  # kernel exceptions; then the flat faces say nothing
+            turns = None
+        if turns is not None:
+            return cands + [(f"flat_faces({i})", m) for i, m in enumerate(turns)], True
         oa, ob = _obb_frames(a), _obb_frames(b)
         if oa and ob:
             for j, g in enumerate(ob):
@@ -538,6 +608,10 @@ def _decide(a: TopoDS_Shape, pa: dict, a_brep: str, b: TopoDS_Shape, pb: dict, b
         return {"state": INCONCLUSIVE, "evidence": ev}
 
     cands, complete = _alignments(pa, pb, a, b)
+    # Where only the flat faces say how the part can lie, it is different when a face is off at
+    # every alignment. A boolean or a finer comparison that fails where the faces agree, or where
+    # they were not compared, is no proof there.
+    by_faces = complete and not _own_axes(pa)
     budget = Budget()
     va, vb = pa["volume"], pb["volume"]
     skin = limits.LIN_TOL * 0.5 * (pa["area"] + pb["area"])
@@ -607,6 +681,8 @@ def _decide(a: TopoDS_Shape, pa: dict, a_brep: str, b: TopoDS_Shape, pb: dict, b
                 ev["reason"] = "shapes coincide within tolerance but their faces could not be matched"
                 return {"state": INCONCLUSIVE, "evidence": ev}
             return equivalent(name, m)
+        if by_faces:
+            break  # no face is off here, so no other alignment can make the parts different
 
     ev["method"] = "boolean_symmetric_difference" if any("symdiff_mm3" in t for t in tried) else "face_comparison"
     ev["skin_tolerance_mm3"] = skin
@@ -614,6 +690,9 @@ def _decide(a: TopoDS_Shape, pa: dict, a_brep: str, b: TopoDS_Shape, pb: dict, b
     errors = [t for t in tried if "error" in t]
     if errors or not complete:
         ev["reason"] = "boolean errors" if errors else "principal moments nearly equal; alignment not unique"
+        return {"state": INCONCLUSIVE, "evidence": ev}
+    if by_faces and not all(t.get("same_surface") is False for t in tried):
+        ev["reason"] = "principal moments nearly equal; the faces show no difference at one alignment"
         return {"state": INCONCLUSIVE, "evidence": ev}
     # One measured distance is not enough when everything else says that nothing changed.
     for entry in tried:

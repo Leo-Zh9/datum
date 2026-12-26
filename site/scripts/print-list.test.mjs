@@ -110,7 +110,11 @@ for (const [title, old, next, categories, group] of [
   ["the same body as STL and as 3MF", stl(wide), threeMF([wide]), [], unknown],
   ["two bodies that became one", threeMF([wide, by(100)(bolt)]), stl(wide, by(100)(bolt)), [], unknown],
   ["a body that became support", threeMF([wide]), threeMF([wide], [], { type: "support" }), [], unknown],
-  ["a body that is no longer printed", threeMF([wide]), threeMF([wide], [], { item: 'printable="0"' }), [], unknown],
+  ["a body that is no longer printed", threeMF([wide]), threeMF([wide], [], { item: 'printable="0"' }), ["removed", "quantity_changed"], unknown],
+  ["a body enabled again", threeMF([wide], [], { item: 'printable="false"' }), threeMF([wide]), ["added", "quantity_changed"], again],
+  ["a disabled body and an edited print", threeMF([wide, by(100)(bolt)]),
+    threeMF([wide, by(100)(plate(50, 40, [12, 0, 3.4]))], [], { item: 'printable="0"' }),
+    ["geometry_modified", "removed", "quantity_changed"], again],
   ["thicker beams of a lattice", threeMF([wide], [], lattice(1)), threeMF([wide], [], lattice(3)), [], unknown],
   ["a body that is now cut away", threeMF([wide], [], volume("ModelPart")), threeMF([wide], [], volume("NegativeVolume")), [], unknown],
   ["the same slicer settings", threeMF([wide], [], volume("ModelPart")), threeMF([wide], [], volume("ModelPart")), [], same],
@@ -152,10 +156,10 @@ test("the job summary does not say more than the list", () => {
     return spawnSync("node", ["--no-warnings", "scripts/review.mjs", ...files], { encoding: "utf8" }).stdout;
   };
   try {
-    assert.match(say(stl(wide), stl(backwards(wide))), /\nNo changes found above 0\.15 mm\./);
+    assert.match(say(stl(wide), stl(backwards(wide))), /\nNo changes detected above 0\.15 mm in compared data\./);
     const text = say(stl(cube([5, 0])[0], inward(small)), stl(cube([5, 0])[0], small));
-    assert.match(text, /\nNo changes found above 0\.15 mm, but the file is not identical\./);
-    assert.doesNotMatch(text, /No changes found above 0\.15 mm\./);
+    assert.match(text, /\nNo changes detected above 0\.15 mm in compared data, but the file is not identical\./);
+    assert.doesNotMatch(text, /No changes detected above 0\.15 mm in compared data\./);
   } finally {
     rmSync(folder, { recursive: true });
   }

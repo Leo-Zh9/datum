@@ -46,14 +46,17 @@ export function freshWhenFull(start: Reader): Reader {
     }));
   };
 }
-// The kernel goes on without the memory that the browser refuses to it. Parts or triangles are missing then, and it does
-// not say so.
-function watched<T>(read: () => T) {
+// The kernel asks for a fifth more memory at a time. A step that would pass `limit` is refused, and the browser can
+// refuse one too. The kernel then goes on without the memory: parts or triangles are missing, and it does not say so.
+function watched<T>(read: () => T, limit = Infinity, over?: () => string) {
   const { prototype } = WebAssembly.Memory, { grow } = prototype;
-  let short = false;
+  let short = false, stopped: string | undefined;
   prototype.grow = function (pages) {
+    if (this.buffer.byteLength + pages * 65536 > limit) throw new RangeError((stopped ??= over!()));
     try {
-      return grow.call(this, pages);
+      const before = grow.call(this, pages);
+      short = false; // it asked for less, and that was there
+      return before;
     } catch (error) {
       short = true;
       throw error;
@@ -61,14 +64,20 @@ function watched<T>(read: () => T) {
   };
   try {
     const result = read();
-    return { result, short };
+    return { result, short, stopped };
+  } catch (error) {
+    if (stopped === undefined && !short) throw error;
+    return { short, stopped };
   } finally {
     prototype.grow = grow;
   }
 }
 const size = (kernel: object) => (kernel as { HEAP8?: Int8Array }).HEAP8?.length ?? 0;
 
-export type Reader = () => Promise<Record<string, (bytes: Uint8Array, options: typeof OCCT_PARAMS) => CadResult>>;
+type Kernel = Record<string, (bytes: Uint8Array, options: typeof OCCT_PARAMS) => CadResult>;
+// `limit` is the budget for the kernel's memory, in bytes. `over` is called once when a file asks for more, and returns
+// what the visitor is told.
+export type Reader = (() => Promise<Kernel>) & { limit?: { bytes: number; over: (file: Input) => string } };
 export type Input = { name: string; bytes: Uint8Array };
 const decoder = new TextDecoder();
 const another = (kind: string) => new Damaged(`This is not ${kind} file, or it is damaged. Download or export it again.`);
@@ -120,7 +129,7 @@ export async function model({ name, bytes }: Input, unit: Unit, reader: Reader):
       const faces = text.replace(/^[ \t]*(?:[lp]|usemtl\s).*/gm, "");
       checkGroups(faces);
       const scene = new OBJLoader(manager).parse(faces);
-      repairFaces(faces, scene);
+      repairFaces(faces, scene, scale);
       // The loader skips these lines. They can hold more of the model.
       const besides = text.match(/^[ \t]*(?!(?:#|(?:v|vt|vn|f|l|p|o|g|s|usemtl|mtllib)(?!\S)))\S.*/gm)?.join("\n");
       const used = text.match(/^[ \t]*usemtl\s.*/gm)?.map((line) => line.trim()).join("\n");
@@ -251,8 +260,12 @@ export async function model({ name, bytes }: Input, unit: Unit, reader: Reader):
         type === "brep" ? "ReadBrepFile" : type === "igs" || type === "iges" ? "ReadIgesFile" : "ReadStepFile";
       if (method !== "ReadStepFile" && incomplete(type, bytes))
         throw new Damaged(`This ${type.toUpperCase()} file is cut off or damaged. A part of it is missing. Download or export it again.`);
-      const { result: r, short } = watched(() => api[method](bytes, OCCT_PARAMS));
-      // Without room it says that all is well and gives no shapes, or shapes without triangles, or it fails.
+      const { limit } = reader;
+      const { result: r, short, stopped } = watched(() => api[method](bytes, OCCT_PARAMS), limit?.bytes, () => limit!.over({ name, bytes }));
+      // What a kernel read without the memory that it asked for is never a result.
+      if (stopped !== undefined) throw new Error(stopped);
+      if (short) throw new Error(`The browser had no more memory for this ${type.toUpperCase()} file. Close other tabs and compare again, or export the changed subassembly from both revisions.`);
+      // At its own limit it does not ask. It says that all is well and gives no shapes, or shapes without triangles, or it fails.
       const full = size(api) >= 2 ** 31 - 65536;
       if (full && !r?.meshes?.some((m) => m.index.array.length))
         throw new Error(`This ${type.toUpperCase()} file needs more memory than a browser gives to it. Export the changed subassembly from both revisions${step ? ", or try the GitHub Action" : ""}.`);
@@ -277,7 +290,6 @@ export async function model({ name, bytes }: Input, unit: Unit, reader: Reader):
           return { name: m.name || "", partOf: m.partOf, positions, index, shape: shapes[i], undrawn: undrawnFaces({ positions, index }, m.brep_faces), faces: m.brep_faces?.length, painted };
         }),
       );
-      if (short) read.short = true;
       if (!read.parts.length) say(noShape(type, bytes));
       const elsewhere = step && partsElsewhere(bytes) && "Parts that are in other STEP files were not compared.";
       read.warning = [damaged, elsewhere].filter(Boolean).join(" ") || undefined;

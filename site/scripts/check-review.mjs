@@ -1033,7 +1033,8 @@ async function drawings() {
     await open();
     await files(...["same-1.urdf", "same-2.urdf"].map((name) => ({ name, mimeType: "text/xml", buffer: Buffer.from(text) })));
     await compare().click();
-    await p.getByText("No changes found.").waitFor();
+    await p.getByText(/No changes detected in compared data\./).waitFor();
+    await p.getByText(/not the contents of external meshes/).waitFor();
     assert.equal(await btn("Clear selection").count(), 0);
     await p.setViewportSize(desktop);
     // Every line of a drawing is a part, so the whole sheet is framed. One click goes to the line, the next one clears.
@@ -2110,7 +2111,112 @@ async function drawings() {
   await refusedWebGL();
   await withoutWebGL();
   await drawings();
+  await memoryBudget();
 })().catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });
+// The CAD kernel takes 2 GB for a sphere with a radius of 10 m, in a file of 2 KB. Each comparison has a budget for its
+// memory: it is refused before it starts, or the reader is stopped, and the page stays as it was.
+async function memoryBudget() {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined, args: ["--no-sandbox"] });
+  const root = (process.env.BASE || "http://127.0.0.1:3000/").replace(/\/?$/, "/");
+  const sphere = ["ISO-10303-21;", "HEADER;", "FILE_DESCRIPTION((''),'2;1');", "FILE_NAME('','',(''),(''),'','','');", "FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));", "ENDSEC;", "DATA;",
+    "#1=APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,#2);", "#2=APPLICATION_CONTEXT('core data for automotive mechanical design processes');",
+    "#3=SHAPE_DEFINITION_REPRESENTATION(#4,#10);", "#4=PRODUCT_DEFINITION_SHAPE('','',#5);", "#5=PRODUCT_DEFINITION('design','',#6,#9);", "#6=PRODUCT_DEFINITION_FORMATION('','',#7);",
+    "#7=PRODUCT('ball','ball','',(#8));", "#8=PRODUCT_CONTEXT('',#2,'mechanical');", "#9=PRODUCT_DEFINITION_CONTEXT('part definition',#2,'design');",
+    "#10=ADVANCED_BREP_SHAPE_REPRESENTATION('',(#11,#15),#27);", "#11=AXIS2_PLACEMENT_3D('',#12,#13,#14);", "#12=CARTESIAN_POINT('',(0.,0.,0.));", "#13=DIRECTION('',(0.,0.,1.));", "#14=DIRECTION('',(1.,0.,-0.));",
+    "#15=MANIFOLD_SOLID_BREP('',#16);", "#16=CLOSED_SHELL('',(#17));", "#17=ADVANCED_FACE('',(#18),#22,.T.);", "#18=FACE_BOUND('',#19,.T.);", "#19=VERTEX_LOOP('',#20);", "#20=VERTEX_POINT('',#21);",
+    "#21=CARTESIAN_POINT('',(6.123233995737E-13,-1.499759782662E-28,-1.E+04));", "#22=SPHERICAL_SURFACE('',#23,1.E+04);", "#23=AXIS2_PLACEMENT_3D('',#24,#25,#26);", "#24=CARTESIAN_POINT('',(0.,0.,0.));",
+    "#25=DIRECTION('',(0.,0.,1.));", "#26=DIRECTION('',(1.,0.,0.));",
+    "#27=(GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((#31)) GLOBAL_UNIT_ASSIGNED_CONTEXT((#28,#29,#30)) REPRESENTATION_CONTEXT('Context #1','3D Context with UNIT and UNCERTAINTY'));",
+    "#28=(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.));", "#29=(NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.));", "#30=(NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT());",
+    "#31=UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-07),#28,'distance_accuracy_value','confusion accuracy');", "#32=PRODUCT_RELATED_PRODUCT_CATEGORY('part',$,(#7));", "ENDSEC;", "END-ISO-10303-21;", ""].join("\n");
+  const file = (name, text) => ({ name, mimeType: "text/plain", buffer: Buffer.from(text) });
+  const plates = ["base", "head"].map((side) => fileURLToPath(new URL(`../../fixtures/controlled/c16_hole_shift/${side}.step`, import.meta.url)));
+  // Only the count of the faces matters before the start: 7,000 of them need about 1 GB. These belong to no solid, and
+  // the sphere is small, so the file itself is read in a moment.
+  const faces = sphere.replaceAll("1.E+04", "1.E+01").replace("#17=", Array.from({ length: 6999 }, (_, i) => `#${1000 + i}=ADVANCED_FACE('',(#18),#22,.T.);`).join("\n") + "\n#17=");
+  // What the browser tells about the device is set here. The page counts its readers and the ones that it ended.
+  const open = async (device, options = {}) => {
+    const p = await browser.newPage({ viewport: { width: 1280, height: 800 }, ...options });
+    p.setDefaultTimeout(18000);
+    p.crashed = false;
+    p.on("crash", () => (p.crashed = true));
+    await p.addInitScript(({ memory, cores = 2, vendor }) => {
+      Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => memory });
+      Object.defineProperty(Navigator.prototype, "hardwareConcurrency", { get: () => cores });
+      if (vendor) Object.defineProperty(Navigator.prototype, "vendor", { get: () => vendor });
+      window.readers = 0;
+      window.stopped = 0;
+      window.Worker = class extends Worker {
+        constructor(url) { super(url); window.readers++; }
+        terminate() { window.stopped++; super.terminate(); }
+      };
+    }, device);
+    await p.goto(root + "compare/?files=1");
+    return p;
+  };
+  const compare = async (p, old, now) => {
+    for (const [i, part] of [old, now].entries()) await p.locator("input[type=file]").nth(i).setInputFiles(part);
+    await p.getByRole("button", { name: "Compare in this browser" }).click();
+  };
+  const said = (p, text, timeout) => p.locator(".file-status").filter({ hasText: text }).waitFor({ timeout });
+  const readers = (p) => p.evaluate(() => [window.readers, window.stopped]);
+  const stays = async (p, names) => {
+    assert.equal(await p.locator(".file-dialog").isVisible(), true);
+    for (const name of names) assert.equal(await p.locator(".slots").getByText(name).count(), 1, name);
+    assert.equal(await p.getByRole("button", { name: "Compare in this browser" }).isEnabled(), true);
+    assert.equal(p.crashed, false);
+  };
+  const stop = "Could not compare. Stopped: reading the old file took more than 195 MB of memory, far more than a file with 1 face should need. A shape in it may be very large for its unit. Check the unit in your CAD program and export the file again, or try the GitHub Action.";
+  try {
+    // While it reads: the sphere is stopped at its budget, and the next comparison works.
+    const p = await open({ memory: 8 });
+    await compare(p, file("old.step", sphere), file("new.step", sphere));
+    await said(p, stop, 5000);
+    await stays(p, ["old.step", "new.step"]);
+    assert.deepEqual(await readers(p), [1, 1]);
+    await compare(p, ...plates);
+    await p.locator(".change").first().waitFor();
+    assert.equal(p.crashed, false);
+    await p.close();
+    // Two readers: the one that passes its budget ends both.
+    const padded = sphere.replace("DATA;", "DATA;\n" + "/* padding, because small files have one reader */\n".repeat(12000));
+    const two = await open({ memory: 8, cores: 8 });
+    await compare(two, file("old.step", padded), file("new.step", padded));
+    await said(two, /^Could not compare\. Stopped: reading the (old|new) file took more than 19\d MB of memory, far more than a file with 1 face should need\./, 5000);
+    await stays(two, ["old.step", "new.step"]);
+    assert.deepEqual(await readers(two), [2, 2]);
+    await two.close();
+    // Before the start: a device that reports little memory still compares small parts, and starts nothing for large ones.
+    const little = await open({ memory: 0.25 });
+    await compare(little, ...plates);
+    await little.locator(".change").first().waitFor();
+    await little.getByRole("button", { name: /Compare files/ }).click();
+    await little.evaluate(() => (window.readers = window.stopped = 0));
+    await compare(little, file("large-old.step", faces), file("large-new.step", faces));
+    await said(little, "Could not compare. These files need about 1 GB of memory to compare, and a comparison on this device may use 450 MB. Nothing was started. Export the changed subassembly from both revisions, or try the GitHub Action.", 2000);
+    await stays(little, ["large-old.step", "large-new.step"]);
+    assert.deepEqual(await readers(little), [0, 0]);
+    await little.close();
+    // A phone or tablet gets less than a computer, also when its browser does not report memory. A narrow window is no phone.
+    for (const [options, vendor, refused] of [
+      [{ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, "", true],
+      [{ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, "Apple Computer, Inc.", true],
+      [{ viewport: { width: 390, height: 844 } }, "", false],
+      [{}, "Apple Computer, Inc.", false],
+    ]) {
+      const q = await open({ vendor }, options);
+      await compare(q, file("large-old.step", faces), file("large-new.step", faces));
+      if (refused) await said(q, vendor ? /^Could not compare\. These files need about [2-9](\.\d)? GB of memory to compare, and a comparison on this device may use 800 MB\. Nothing was started\. .*, or use a computer\.$/
+        : /^Could not compare\. These files need about 1 GB of memory to compare, and a comparison on this device may use 800 MB\. Nothing was started\. .*, or use a computer\.$/);
+      else await q.locator(".file-dialog").waitFor({ state: "hidden" });
+      assert.equal((await readers(q))[0], refused ? 0 : 1);
+      await q.close();
+    }
+    console.log("a comparison keeps to its memory budget, and the page says why it did not start or was stopped");
+  } finally {
+    await browser.close();
+  }
+}

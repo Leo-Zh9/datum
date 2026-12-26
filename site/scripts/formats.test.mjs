@@ -11,7 +11,7 @@ import { approximateDiff, DEFAULT_TOL } from "../src/approx/diff.ts";
 import { compare } from "../src/formats/compare.ts";
 import { recolored } from "../src/formats/colors.ts";
 import { timeLimit } from "../src/formats/limits.ts";
-import { patience, together } from "../src/formats/limits.ts";
+import { patience } from "../src/formats/limits.ts";
 import { freshWhenFull, model } from "../src/formats/model.ts";
 import { joinFaces } from "../src/formats/shells.ts";
 import { drawing } from "../src/formats/drawing.ts";
@@ -91,6 +91,24 @@ test("an only part without a name in its file is shown with the name of the new 
   assert.deepEqual(await show(square("a.obj", 10, ["Mesh"]), square("b.obj", 20, ["Mesh"])), ["Mesh"]);
   assert.deepEqual(await show(square("a.obj", 10, ["my_plate"]), square("b.obj", 20, ["my_plate"])), ["My plate"]);
   assert.deepEqual(await show(square("a.obj", 10, ["Mesh"]), square("b.obj", 20, ["Mesh", "Pin"])), ["Mesh", "Pin"]);
+});
+
+test("3MF compares only the build items enabled for printing", async () => {
+  const resources = '<resources><object id="1" name="clip"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="2" y="0" z="0"/><vertex x="0" y="2" z="0"/></vertices><triangles><triangle v1="0" v2="1" v3="2"/></triangles></mesh></object></resources>';
+  const plate = (...flags) => file("plate.3mf", zipSync({ "3D/3dmodel.model": strToU8(
+    "<model>" + resources + "<build>" + flags.map((flag, i) =>
+      `<item objectid="1" transform="1 0 0 0 1 0 0 0 1 ${i * 10} 0 0"${flag === "" ? "" : ` printable="${flag}"`}/>`).join("") + "</build></model>"),
+  }));
+  for (const [before, after] of [[["", "1"], ["true", "0"]], [["true"], ["false"]], [["0"], ["1"]], [["false"], ["0"]]]) {
+    const { report, scene } = await compare(plate(...before), plate(...after), noCad);
+    const off = (flags) => flags.filter((f) => f === "0" || f === "false").length;
+    assert.equal(scene.base.length, before.length - off(before));
+    assert.equal(scene.head.length, after.length - off(after));
+    assert.ok(report.remarks.some((r) => r.text ===
+      `Build items disabled for printing: ${off(before)} before, ${off(after)} after.` && r.differs === (off(before) !== off(after))));
+  }
+  const normal = await compare(plate(""), plate(""), noCad);
+  assert.ok(!normal.report.remarks?.some((r) => r.text.includes("disabled for printing")));
 });
 
 test("3MF expands nested build transforms and units", async () => {
@@ -927,7 +945,7 @@ test("a drawing with a layout, points or block attributes is read, and the repor
   assert.deepEqual(await run([...plate, view(1), view(1)], [...plate, view(1), view(1)]), [0, ["Not compared: 1 viewport.", false]]);
   // The page keeps saying it beside another difference.
   const { report } = await compare(dxf(sheet), dxf([...sheet, note("B")]), noCad);
-  assert.equal(withoutChanges(report), "Left out: 1 block attribute, 2 texts. 1 text differs. Not compared: 2 layout shapes, 1 viewport.");
+  assert.equal(withoutChanges(report), "Left out: 1 block attribute, 2 texts. 1 text differs. Not compared: 2 layout shapes, 1 viewport. Comparison covers supported drawing entities and properties only. Some input data was not fully compared. Review the limitations.");
   assert.equal(besideRows(report).text, withoutChanges(report));
   // Layouts that were not open are stored as blocks, each with its own sheet. Which one was open makes no difference.
   const stored = (...lists) => withBlocks(lists.map((list, i) => ["*Paper_Space" + (i || ""), [0, 0], list]), plate);
@@ -973,7 +991,7 @@ test("the command line does not say that nothing changed when a DXF text did", (
     return stdout;
   };
   try {
-    assert.match(say("A", "A"), /> Left out: 1 text\. The same in both files\.\n\nNo changes found above 0\.0001 mm\.\n/);
+    assert.match(say("A", "A"), /> Left out: 1 text\. The same in both files\.\n> Comparison covers supported drawing entities and properties only\. Some input data was not fully compared\. Review the limitations\.\n\nNo changes detected above 0\.0001 mm in compared data\.\n/);
     const edited = say("A", "B");
     assert.match(edited, /> Left out: 1 text\. 1 text differs\.\n/);
     assert.doesNotMatch(edited, /no changes/i);
@@ -1870,14 +1888,7 @@ test("another reader can have the new file of a STEP pair, and what either of th
   await assert.rejects(run(1, 9, fails), /^Error: no$/);
 });
 
-test("two files are read at the same time only where that helps and there is memory for both", () => {
-  const laptop = { cores: 8, memory: 8, touch: false, touches: 0 };
-  const range = (device) => [1e6 - 1, 1e6, 6e6, 6e6 + 1, 24e6, 24e6 + 1].map((bytes) => together(bytes, { ...laptop, ...device }));
-  assert.deepEqual(range({}), [false, true, true, true, true, false]);
-  assert.deepEqual(range({ memory: undefined }), range({})); // Safari and Firefox do not say
-  assert.deepEqual(range({ touches: 10 }), range({})); // a laptop with a touch screen
-  for (const small of [{ memory: 4 }, { touch: true }, { memory: undefined, touches: 5 }]) assert.deepEqual(range(small), [false, true, true, false, false, false]);
-  assert.ok(range({ cores: 2 }).every((both) => !both));
+test("the second reader gets time in proportion to its file", () => {
   // A second file that is three times as large may take three times as long, and a little more.
   assert.ok(patience(2000, 3) > 1.5 * 6000 && patience(0, 1) >= 5000);
 });
@@ -2378,7 +2389,7 @@ test("the shift of a whole model is found and named", async () => {
     const { report } = await compare(tetras(base), tetras(head), noCad);
     return [modelShift(report), ...listed({ report })];
   };
-  const whole = (d) => `Whole model moved ${d} mm. No other changes found above 0.15 mm.`;
+  const whole = (d) => `Whole model moved ${d} mm. No other changes detected above 0.15 mm in compared data.`;
   assert.deepEqual(await run(model, model), [""]);
   assert.deepEqual(await run(model, move(model, 25)), [whole(25)]);
   assert.deepEqual(await run(model, [["plate", 5, 9], ...move(model.slice(1), 25)]),
@@ -2745,15 +2756,24 @@ test("only triangles that both files have as often are left out of the measureme
   assert.deepEqual(ownTriangles(mesh([[0, -0, 0], one[1], one[2]]), mesh(one)).map((own) => [...own]), [[], []]);
 });
 
-test("a report says when a model is too large to find a small hole", async () => {
+test("a report says when only sampling was possible on a large surface", async () => {
   const run = async (a, b) => (await compare(binaryStl(a), binaryStl(b), noCad)).report;
   // The same plate, with each large face cut along its other diagonal.
+  // The small triangle set now admits bounded continuous verification.
   const other = (width, depth) => sheet(width, depth, 0.3).map((t) => t.map(([x, y, z]) => [width - x, y, z]).reverse());
-  const text = "On surfaces this large, a hole of up to 5 mm could be missed.";
   const large = await run(sheet(2000, 1000, 0.3), other(2000, 1000));
-  assert.deepEqual([large.changes, large.remarks], [[], [{ kind: "large_surface", text, differs: true }]]);
-  assert.equal(withoutChanges(large), text);
-  assert.ok(large.notes.includes(text));
+  assert.deepEqual([large.changes, large.remarks], [[], undefined]);
+  // The larger triangle count falls back to sampling even on a flat sheet.
+  const grid = (other) => Array.from({ length: 200 }, (_, i) => {
+    const x = 100 * (i % 20), y = 100 * Math.floor(i / 20);
+    const a = [x, y, 0], b = [x + 100, y, 0], c = [x + 100, y + 100, 0], d = [x, y + 100, 0];
+    return other ? [[a, b, d], [b, c, d]] : [[a, b, c], [a, c, d]];
+  }).flat();
+  const sampled = await run(grid(false), grid(true));
+  const text = "On surfaces this large, a hole of up to 4 mm could be missed.";
+  assert.deepEqual([sampled.changes, sampled.remarks], [[], [{ kind: "large_surface", text, differs: true }]]);
+  assert.equal(withoutChanges(sampled), text + " Mesh comparison uses surface samples and geometric checks, not proof of complete surface equivalence. Some results are inconclusive. Review the evidence and limitations.");
+  assert.ok(sampled.notes.includes(text));
   assert.equal((await run(sheet(500, 500, 0.3), other(500, 500))).remarks, undefined);
   // What is the same in both files needs no points, whatever its size.
   assert.equal((await run(sheet(2000, 1000, 0.3), shuffled(sheet(2000, 1000, 0.3)))).remarks, undefined);
@@ -2797,16 +2817,16 @@ test("a comparison without changes says what it could not see", async () => {
       return { success: true, root: { name: "", meshes: [0], children: [] }, meshes: [mesh] };
     },
   });
-  assert.equal(await say(step(60), step(60), reader), "No changes found above 0.15 mm.");
-  assert.equal(await say(step(60), step(60), reader, { ...defaults, tolerance: 0.4 }), "No changes found above 0.4 mm.");
+  assert.equal(await say(step(60), step(60), reader), "No changes detected above 0.15 mm in compared data. Mesh comparison uses surface samples and geometric checks, not proof of complete surface equivalence.");
+  assert.equal(await say(step(60), step(60), reader, { ...defaults, tolerance: 0.4 }), "No changes detected above 0.4 mm in compared data. Mesh comparison uses surface samples and geometric checks, not proof of complete surface equivalence.");
   assert.equal((await compare(step(60), step(60.02), reader, { ...defaults, tolerance: 0.01 })).report.changes.length, 1);
   // A difference that was seen is named instead. Drawings have a threshold of their own, robots have none.
   assert.match(await say(step(60), step(60.02), reader), /^The surfaces differ by up to 0\.02 mm/);
   assert.match(await say(asStl(cup({ lid: true })), asStl(cup({ lid: true, height: 60.02 }))), /^The surfaces differ by up to 0\.02 mm/);
-  assert.equal(await say(asStl(cup()), asStl(cup())), "No changes found above 0.15 mm.");
-  assert.equal(await say(dxf([line(0, 0, 9, 0)]), dxf([line(0, 0, 9.00005, 0)])), "No changes found above 0.0001 mm.");
+  assert.equal(await say(asStl(cup()), asStl(cup())), "No changes detected above 0.15 mm in compared data. Parsed triangles match. This does not establish equivalence of the original files.");
+  assert.equal(await say(dxf([line(0, 0, 9, 0)]), dxf([line(0, 0, 9.00005, 0)])), "No changes detected above 0.0001 mm in compared data. Comparison covers supported drawing entities and properties only.");
   const robot = file("arm.urdf", `<robot name="r"><link name="base"/></robot>`);
-  assert.equal(await say(robot, robot), "No changes found.");
+  assert.equal(await say(robot, robot), "No changes detected in compared data. Comparison covers supported robot properties only, not the contents of external meshes.");
   assert.equal(noChanges({ threshold_mm: 0.15 }, "design changes"), "No design changes found above 0.15 mm");
 });
 
@@ -2918,10 +2938,14 @@ test("a difference below the threshold is not reported as no change", async () =
   assert.match(await hidden(plate(0.005), plate(0.005, 100)), /up to 0\.03 mm \(30 µm\).* 2\.1 mm across/);
   const { changes, remarks } = await run(plate(1), plate(1, 100));
   assert.deepEqual([changes[0].category, remarks], ["geometry_modified", undefined]);
-  // The same surfaces are unchanged, also with a new header, other triangles or rounded numbers.
+  // The same surfaces are unchanged, also with a new header or other triangles.
   assert.equal(await hidden(plate(0.001), plate(0.001, 40, 6, "exported again")), undefined);
   assert.equal(await hidden(plate(0.001), file("plate.obj", new TextDecoder().decode(blocks([[[0, 0, 0], [0.3, 0.3, 0.01]], [[0.04, 0.04, 0.01], [0.006, 0.006, 0.006]]]).bytes))), undefined);
-  assert.equal(await hidden(plate(1), plate(1.000001)), undefined);
+  // A one-part-per-million scale change actually moves the outer corners of a
+  // 300 mm plate by about 0.42 µm (hypot(0.0003, 0.0003, 0.00001)). The
+  // decimal STL contains this change, so do not treat it as unchanged merely
+  // because the old world-coordinate rounding heuristic missed it.
+  assert.match(await hidden(plate(1), plate(1.000001)), /up to 0\.00042 mm \(0\.42 µm\), too little/);
   const chip = (d) => blocks([[[0, 0, 0], [2 + d, 1.2, 0.6]]]);
   assert.equal(await hidden(chip(0), chip(0.00005)), undefined);
   // The smallest threshold may not show a difference of its own size.

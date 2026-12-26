@@ -159,7 +159,7 @@ export function tellApart(groups: ChangeRow[][], report: Report) {
 }
 
 // A shift that the parts of the model share.
-export function modelShift({ registration: shift, changes, remarks, threshold_mm }: Report) {
+export function modelShift({ registration: shift, changes, remarks, threshold_mm, coverage }: Report) {
   if (!shift) return "";
   const { agreeing_occurrences: together, of_occurrences: total } = shift;
   const moved = delta({
@@ -167,7 +167,7 @@ export function modelShift({ registration: shift, changes, remarks, threshold_mm
   } as ChangeRow).toLowerCase();
   return [
     together === total ? `Whole ${shift.drawing ? "drawing" : "model"} ${moved}.` : `${together} of ${total} ${shift.drawing ? "entities" : "parts"} ${moved} together.`,
-    !changes.length && !onlyRemarks({ remarks }) && noChanges({ threshold_mm }, "other changes") + ".",
+    !changes.length && !onlyRemarks({ remarks }) && noChanges({ threshold_mm, coverage }, "other changes") + ".",
     changes.some((c) => c.category === "position_modified") && "Moves below are relative to that.",
     shift.drawing && changes.some((c) => c.before !== undefined) && "Old places below are given after that move.",
   ].filter(Boolean).join(" ");

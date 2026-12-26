@@ -50,6 +50,11 @@ FACE_EXACT = 1e-9
 FACE_TRIANGLES = 4
 # Points in each direction on a face that has no usable triangles.
 FACE_GRID = 4
+# Square and round parts: planes of two parts lie alike when they are this close (mm), and two
+# faces of one part lie in the same plane.
+PLANE_TOL = 0.01
+# More ways than this to lay one such part on the other are not tried. A cube has 24.
+PLANE_TURNS = 48
 # Naming changed holes. Axes, ends, radii and face centres closer than this (mm) are the same.
 HOLE_TOL = 1e-3
 # Remaining faces must agree in area to this fraction.
@@ -67,6 +72,6 @@ ALGO_VERSIONS = {
     "extract": "4",
     "part_props": "4",
     "mesh": "3",
-    "equivalence": "16",
+    "equivalence": "17",
     "interference": "2",
 }

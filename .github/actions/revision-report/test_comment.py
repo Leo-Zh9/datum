@@ -78,6 +78,16 @@ class CommentTest(unittest.TestCase):
         self.assertLess(body.index("`arm.step`"), body.index("`arm.xacro`"))
         self.assertLess(body.index("| `arm.xacro`"), body.index("| `same.stl`"))
 
+    def test_coverage_is_visible_even_when_no_changes_are_listed(self):
+        mesh = dict(file(), basePath="a.obj", headPath="a.obj",
+                    report={"changes": [], "coverage": {"method": "mesh", "state": "inconclusive"}})
+        for mode in ("brief", "standard", "full"):
+            body = render(report(mesh), mode, "url")
+            self.assertIn("Limited or uncertain coverage in 1 file", body)
+            if mode != "brief":
+                self.assertIn("Mesh comparison does not prove complete surface equivalence.", body)
+                self.assertIn("Some results are inconclusive.", body)
+
     def test_differences_below_the_threshold(self):
         text = "The surfaces differ by up to 0.006 mm, too little to be listed as a change at the threshold of 0.15 mm."
         def stl(name, **more):

@@ -1,6 +1,7 @@
 // Load public samples or compare local files in a cancellable browser worker.
 
 import type { Parsed } from "./approx/diff.ts";
+import { budget, counted, MB } from "./formats/budget.ts";
 import { buffersOf, sizeError, timeLimit, together } from "./formats/limits.ts";
 import { defaults, type Settings, type Unit } from "./formats/settings.ts";
 import { unpack } from "./lib/packed.ts";
@@ -64,11 +65,15 @@ export async function compareFiles(
   signal?: AbortSignal,
 ) {
   signal?.throwIfAborted();
+  const { hardwareConcurrency: cores, deviceMemory: memory, maxTouchPoints: touches, vendor: maker } = navigator as Navigator & { deviceMemory?: number };
+  const plan = budget(counted(base), counted(head), { memory, touches, touch: matchMedia("(pointer: coarse)").matches, apple: /Apple/.test(maker) });
+  if (plan?.refuse !== undefined) throw new Error(plan.refuse);
+  // What each reader may take, and what is said when a file asks for more.
+  const limit = plan && { bytes: plan.kernel * MB, said: [plan.stopped("old"), plan.stopped("new")] };
   return new Promise<{ report: Report; scene: Scene; fits?: { side: Side; unit: Unit }; timing: { readMs: number; diffMs: number } }>(
     (resolve, reject) => {
       const vendor = new URL(VENDOR, location.href).href, cad = needsKernel([base.name]) && needsKernel([head.name]);
-      const { hardwareConcurrency: cores, deviceMemory: memory, maxTouchPoints: touches } = navigator as Navigator & { deviceMemory?: number };
-      const both = cad && together(base.bytes.length + head.bytes.length, { cores, memory, touches, touch: matchMedia("(pointer: coarse)").matches });
+      const both = cad && together(base.bytes.length + head.bytes.length, cores, !!plan?.both);
       const worker = new Worker(VENDOR + "parse-worker.js");
       // The helper reads the new file while the worker reads the old one. It starts here and not in the worker,
       // because a worker that is busy cannot start another.
@@ -93,6 +98,7 @@ export async function compareFiles(
           reading &&= data.progress.startsWith("Reading");
           return progress(data.progress);
         }
+        if (data.over) return done(data.over); // the kernel would go on without the memory, so it ends here
         if (data.alone) return helper?.terminate();
         if (!data.result) return done(data.error || "Could not read the model.");
         done();
@@ -104,12 +110,12 @@ export async function compareFiles(
         worker.postMessage({ second }, second.parsed ? buffersOf(second.parsed) : []);
       };
       if (helper) {
-        helper.onmessage = ({ data }) => pass(data);
+        helper.onmessage = ({ data }) => (data.over ? done(data.over) : pass(data));
         helper.onerror = ({ message }) => pass({ error: message });
       }
       const send = (kernel?: WebAssembly.Module) => {
-        helper?.postMessage({ file: head, unit: settings.head, vendor, kernel });
-        worker.postMessage({ base, head, settings, vendor, kernel, helped: both }, [base.bytes.buffer, head.bytes.buffer]);
+        helper?.postMessage({ file: head, unit: settings.head, vendor, kernel, limit });
+        worker.postMessage({ base, head, settings, vendor, kernel, helped: both, limit }, [base.bytes.buffer, head.bytes.buffer]);
       };
       // Without the kernel the worker gets its own.
       Promise.resolve(needsKernel([base.name, head.name]) ? kernel : undefined).then(send).catch((error) => {

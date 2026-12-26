@@ -1,6 +1,6 @@
 # Compair
 
-See what changed between two versions of a CAD file, in the browser or on a GitHub pull request.
+Compair shows what changed between two versions of a CAD file, in the browser or on a GitHub pull request.
 
 [Compare files](https://compair-cad.vercel.app/compare/?files=1) · [See a review on a pull request](https://github.com/Leo-Zh9/compair/pull/6#issuecomment-7835386209) · [Documentation](docs/README.md)
 

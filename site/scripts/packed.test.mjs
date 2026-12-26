@@ -2,12 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
+import { strToU8, zipSync } from "fflate";
 import occt from "occt-import-js";
 import { compare } from "../src/formats/compare.ts";
 import { outlined } from "../src/formats/cuts.ts";
 import { freshWhenFull } from "../src/formats/model.ts";
 import { defaults, ext } from "../src/formats/settings.ts";
 import { CUT, open, pack, parse, unpack, Unreadable } from "../src/lib/packed.ts";
+import { openResult } from "../src/lib/checkResult.ts";
 
 const read = (path) => new Uint8Array(readFileSync(new URL(path, import.meta.url)));
 const file = (name, from) => ({ name, bytes: typeof from === "string" ? new TextEncoder().encode(from) : from });
@@ -97,6 +99,14 @@ const pairs = {
     (r) => assert.deepEqual(r.report.remarks.map((x) => [x.kind, x.differs, x.parts]), [["below_threshold", true, [{ name: "post", count: 1, mm: 0.020000457763671875 }]]]),
   ],
 };
+test("a 3MF review retains disabled print item remarks through packing and validation", async () => {
+  const make = (printable) => file("plate.3mf", zipSync({ "3D/3dmodel.model": strToU8(
+    `<model unit="millimeter"><resources><object id="1"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="10" y="0" z="0"/><vertex x="0" y="10" z="0"/></vertices><triangles><triangle v1="0" v2="1" v3="2"/></triangles></mesh></object></resources><build><item objectid="1"/><item objectid="1" transform="1 0 0 0 1 0 0 0 1 20 0 0" printable="${printable}"/></build></model>`) }));
+  const was = await review(make("1"), make("0"));
+  const remark = was.report.remarks.find(({ kind }) => kind === "printable_items");
+  assert.deepEqual(remark, { kind: "printable_items", differs: true, text: "Build items disabled for printing: 0 before, 1 after." });
+  assert.deepEqual(openResult(pack(was)).report.remarks, was.report.remarks);
+});
 const built = new Map();
 const finished = (name) => {
   const [files, , settings] = pairs[name];
@@ -217,21 +227,54 @@ test("meshes with the same numbers are stored once", async () => {
   const plate = (await finished("an assembly in STEP with marks on the faces that changed")).scene.meshes.find((m) => m.changedCuts?.length);
   const copy = { ...plate, changedCuts: plate.changedCuts.slice() };
   assert.equal(parse(pack(scene([plate, copy, plate]))).head.geometry.bytes, parse(pack(scene([plate]))).head.geometry.bytes);
-  // Looking for them does not compare each mesh with every other, also where 400 parts have the same numbers with
-  // their triangles in another order. Counted, not timed: how often a part is taken up.
+  // Looking for them compares no mesh with another where 400 parts have the same numbers with their triangles in
+  // another order. Counted, not timed: how often a part is taken up.
   const corners = Float32Array.from({ length: 9000 }, (_, k) => Math.sin(k));
   let taken = 0;
-  const turned = Array.from({ length: 400 }, (_, n) => ({
+  const counted = (positions, index) => ({
     get positions() {
       taken++;
-      return corners;
+      return positions;
     },
-    index: Uint32Array.from({ length: 3000 }, (_, k) => (k + 3 * n) % 3000),
-  }));
-  const many = pack(scene(turned));
-  assert.ok(taken < 20 * turned.length, `${taken}`);
+    index,
+  });
+  const takes = (meshes) => {
+    taken = 0;
+    return [pack(scene(meshes)), taken];
+  };
+  const turned = Array.from({ length: 400 }, (_, n) => counted(corners, Uint32Array.from({ length: 3000 }, (_, k) => (k + 3 * n) % 3000)));
+  const [, apart] = takes(turned.map(({ index }, n) => counted(corners.map((v) => v + n), index))), [many, turns] = takes(turned);
+  assert.ok(apart >= turned.length);
+  assert.equal(turns, apart); // as often as parts that share no number
   assert.equal(new Set(parse(many).head.scene.meshes.map((m) => m.po)).size, 400);
   same(open(many).scene.meshes, turned);
+  // Different meshes can have one sum. The sum goes through the numbers of a mesh one by one, so two meshes have the
+  // same one if their first number differs and their second makes up for it. The first four with one sum are
+  // each stored once, however often they come. A later one is stored each time, and so no mesh is compared with
+  // more than four others.
+  const sameSum = (first) => {
+    const numbers = new Uint32Array(Float32Array.of(0, 0, 0, 1, 0, 0, 0, 1, 0).buffer), step = (n) => Math.imul(-2128831035 ^ n, 16777619);
+    numbers[1] = step(numbers[0]) ^ numbers[1] ^ step(first);
+    numbers[0] = first;
+    return new Float32Array(numbers.buffer);
+  };
+  const five = [1, 2, 3, 4, 5].map((first) => ({ positions: sameSum(first), index })), again = [...five, ...five.map((m) => ({ ...m, positions: m.positions.slice() })), ...five];
+  assert.deepEqual(parse(pack(scene(again))).head.scene.meshes.map((m) => m.po / 44), [0, 1, 2, 3, 4, 0, 1, 2, 3, 5, 0, 1, 2, 3, 6]);
+  same(open(pack(scene(again))).scene.meshes, again);
+  const [alike, most] = takes(Array.from({ length: 400 }, (_, n) => counted(sameSum(n + 1), index)));
+  assert.equal(new Set(parse(alike).head.scene.meshes.map((m) => m.po)).size, 400);
+  assert.ok(most > apart && most < 4 * apart, `${most}, and ${apart} without comparing`);
+});
+
+test("equal parts on a grid are each stored once", () => {
+  // A post of 48 corners at 1,000 places, the same in both revisions: 2,000 meshes, of which no two of one revision are equal.
+  const post = Array.from({ length: 24 }, (_, k) => [4 * Math.cos((k * Math.PI) / 12), 4 * Math.sin((k * Math.PI) / 12)]).flatMap(([x, y]) => [[x, y, 0], [x, y, 6]]);
+  const index = Uint32Array.from({ length: 3 * 46 }, (_, k) => (Math.floor(k / 3) + (k % 3)) % 48);
+  const revision = () => Array.from({ length: 1000 }, (_, n) => ({ positions: Float32Array.from(post.flatMap(([x, y, z]) => [x + 14 * (n % 10), y + 14 * (Math.floor(n / 10) % 10), z + 14 * Math.floor(n / 100)])), index }));
+  const grid = [...revision(), ...revision()], block = pack(scene(grid)), stored = parse(block).head.scene.meshes.map((m) => m.po);
+  assert.equal(new Set(stored).size, 1000);
+  assert.deepEqual(stored.slice(1000), stored.slice(0, 1000));
+  same(open(block).scene.meshes, grid);
 });
 
 // A block with this head and these bytes after it.
@@ -245,8 +288,8 @@ function blockOf(head, rest) {
 test("opening a block takes memory and work by its length, whatever its head says", () => {
   // 300 meshes without triangles that name the same 131,072 numbers of cuts, or nearly the same.
   const count = 131_072, entries = 300, lists = ({ scene }) => scene.meshes.flatMap((m) => [m.positions, m.index, m.changedFaces, m.changedCuts]);
-  const naming = (marks, bytes) =>
-    blockOf({ ...scene([]), v: 1, kind: "result", scene: { pairs: [], registration: null, base: [], head: [], meshes: Array.from({ length: entries }, (_, k) => ({ v: 0, i: 0, po: 0, io: 0, u16: true, marks: marks(k) })) }, geometry: { bytes, filter: 1 } }, Buffer.alloc(bytes, 1));
+  const naming = (marks, bytes, corners = () => 0, names = entries) =>
+    blockOf({ ...scene([]), v: 1, kind: "result", scene: { pairs: [], registration: null, base: [], head: [], meshes: Array.from({ length: names }, (_, k) => ({ v: 0, i: corners(k), po: 0, io: 0, u16: true, marks: marks(k) })) }, geometry: { bytes, filter: 1 } }, Buffer.alloc(bytes, 1));
   for (const exact of [undefined, true]) {
     const block = naming(() => ({ fo: 0, co: 0, c: count, exact }), count * (exact ? 4 : 2)), now = open(block);
     assert.equal(now.scene.meshes[entries - 1].changedCuts.length, count);
@@ -259,7 +302,17 @@ test("opening a block takes memory and work by its length, whatever its head say
   for (const exact of [undefined, true]) {
     refused(naming((k) => ({ fo: 0, co: 0, c: count - 8 * k, exact }), count * (exact ? 4 : 2)), "damaged", /damaged and cannot be shown/);
     refused(naming((k) => ({ fo: 0, co: 8 * k, c: count - 4 * k, exact }), count * (exact ? 4 : 2)), "damaged", /damaged and cannot be shown/);
+    // Lists of one length that begin at different places, and one list with marks that begin at different places.
+    refused(naming((k) => ({ fo: 0, co: 4 * k, c: count - entries, exact }), count * (exact ? 4 : 2)), "damaged", /damaged and cannot be shown/);
+    refused(naming((k) => ({ fo: k, co: 0, c: count, exact }), count * (exact ? 4 : 2)), "damaged", /damaged and cannot be shown/);
+    // Ten meshes with one list of pieces and 0, 3, 6 and more corners: ten lists, in a block with room for one and
+    // for the corners.
+    const few = (corners) => naming(() => ({ fo: 0, co: 0, c: count, exact }), count * (exact ? 4 : 2) + 1024, corners, 10);
+    assert.equal(open(few(() => 6)).scene.meshes.length, 10);
+    refused(few((k) => 3 * k), "damaged", /damaged and cannot be shown/);
   }
+  // One place read as numbers of two bytes and as numbers of four is two lists.
+  for (const order of [0, 1]) refused(naming((k) => ({ fo: 0, co: 0, c: count, ...(k % 2 === order && { exact: true }) }), count * 4, undefined, 2), "damaged", /damaged and cannot be shown/);
   // Two that fit side by side are not too much.
   const half = (k) => ({ fo: 0, co: k % 2 ? count : 0, c: count / 2 });
   assert.equal(open(naming(half, 2 * count)).scene.meshes.length, entries);
@@ -349,6 +402,13 @@ test("a block that was cut off or changed is refused as damaged, whatever is lef
   // The same mesh named many times is read once.
   const often = changed(block, (head) => void (head.scene.meshes = Array(500).fill(head.scene.meshes[0])));
   same(open(often).scene.meshes[499], open(block).scene.meshes[0]);
+  // Also where its corners are said to take two bytes in other words.
+  const worded = changed(block, (head) => void head.scene.meshes.push(...[1, "yes", [0], {}].map((u16) => ({ ...head.scene.meshes[1], marks: undefined, u16 }))));
+  assert.equal(parse(block).head.scene.meshes[1].u16, true);
+  for (const g of [2, 3, 4, 5]) same(open(worded).scene.meshes[g], { ...open(block).scene.meshes[1], changedFaces: undefined, changedCuts: undefined });
+  same(open(worded).scene.meshes[1], open(block).scene.meshes[1]);
+  // A block of its own that is shorter than its first eight bytes.
+  for (let length = 0; length < 8; length++) refused(block.slice(0, length), "damaged", damaged);
 });
 
 test("what would not come back as it was is not packed", async () => {

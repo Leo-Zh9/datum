@@ -22,9 +22,13 @@ export function unpack(packed: PackedMesh[], bin: ArrayBuffer): MeshData[] {
   // Cuts in two bytes become a list of their own. Meshes that name the same place share it, as they share the rest.
   const made = new Map<string, Float32Array>();
   const wide = (co: number, c: number) => {
-    const place = co + " " + c;
-    if (!made.has(place)) made.set(place, Float32Array.from(new Uint16Array(bin, co, c), (v, k) => (k % CUT < 2 ? v : v / FULL)));
-    return made.get(place);
+    const place = co + " " + c, short = new Uint16Array(bin, co, c);
+    let list = made.get(place);
+    if (!list) {
+      made.set(place, (list = new Float32Array(c)));
+      for (let k = 0; k < c; k++) list[k] = k % CUT < 2 ? short[k] : short[k] / FULL;
+    }
+    return list;
   };
   return packed.map((m) => ({
     positions: new Float32Array(bin, m.po, m.v * 3),
@@ -52,7 +56,7 @@ export interface Review {
 // A review packed into one block, version 1. Numbers are little endian.
 //   bytes 0-3   "CPR1"
 //   bytes 4-7   the length of the head, at most 4 MiB
-//   the head    JSON in UTF-8, then zeros up to a multiple of 4
+//   the head    JSON in UTF-8 without a byte order mark, then zeros up to a multiple of 4
 //   the rest    the geometry: the geometry.bin of a sample, with meshes that have the same numbers stored once
 // The head is the review, with the places of the numbers of each mesh instead of the numbers, as in the scene.json
 // of a sample. Two things are not in a sample. A number that is -0 stands in the head as -0. And the `c` numbers of
@@ -75,7 +79,8 @@ export type Head = Omit<Review, "scene"> & {
   geometry: { bytes: number; filter: 0 | 1 };
 };
 
-const MAGIC = "CPR1", HEAD_LIMIT = 4 << 20;
+const MAGIC = "CPR1";
+export const HEAD_LIMIT = 4 << 20;
 
 // Why a block does not open: a later version packed it, or it is cut off, changed or something else.
 export class Unreadable extends Error {
@@ -93,12 +98,13 @@ const leaf = (path: string) => path.slice(Math.max(path.lastIndexOf("/"), path.l
 const LISTS = ["positions", "index", "changedFaces", "changedCuts"];
 const bits = (numbers: Float32Array) => new Uint32Array(numbers.buffer, numbers.byteOffset, numbers.length);
 const lists = (m: MeshData) => [bits(m.positions), m.index, m.changedFaces, m.changedCuts && bits(m.changedCuts)];
-// Only meshes with the same sum can be the same, which saves comparing each mesh with all others. The sum does not
-// depend on the order of the numbers, so it is not enough: `alike` decides.
+// Only meshes with the same sum can be the same, which saves comparing each mesh with all others. The sum takes the
+// numbers one after the other, so the same numbers in another order give another sum, and so do equal parts at
+// different places of a grid. Different meshes can still have one sum: `alike` decides.
 const sum = (m: MeshData) => lists(m).reduce((total, list) => {
-  for (let k = 0; k < (list?.length ?? 0); k++) total = (total + list![k]) | 0;
+  for (let k = 0; k < (list?.length ?? 0); k++) total = Math.imul(total ^ list![k], 16777619);
   return total;
-}, 0);
+}, -2128831035);
 // The same numbers, bit for bit, and the same marks.
 function alike(a: MeshData, b: MeshData) {
   const other = lists(b);
@@ -168,7 +174,7 @@ export function pack(review: Review, filtered: 0 | 1 = 1) {
     if (m.positions.length % 3 || i % 3 || (m.changedFaces ? m.changedFaces.length * 3 !== i : m.changedCuts) || others(m, LISTS) || m.index.some((corner) => corner >= v))
       throw refuse();
     // Stored once: an unchanged part has the same triangles in both revisions. Looking for it stays cheap when many
-    // different meshes have one sum, as parts with the same numbers in another order: then some are stored twice.
+    // different meshes have one sum: only the first few of them are looked at, and a mesh like a later one is stored twice.
     const key = sum(m), like = seen.get(key) ?? [], twin = like.find((other) => alike(meshes[other], m));
     if (twin !== undefined) return void (packed[g] = packed[twin]);
     if (like.length < TWINS) seen.set(key, [...like, g]);
@@ -203,10 +209,10 @@ export function parse(block: Uint8Array): { head: Head; bin: ArrayBuffer } {
   if (block.length < 8 || !/^CPR[1-9]$/.test(magic)) throw damaged();
   if (magic !== MAGIC) throw new Unreadable("newer");
   const size = new DataView(block.buffer, block.byteOffset).getUint32(4, true), start = 8 + padded(size);
-  if (size > HEAD_LIMIT) throw damaged();
+  if (size > HEAD_LIMIT || block.subarray(8 + size, start).some(Boolean)) throw damaged();
   let head: Head;
   try {
-    head = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(block.subarray(8, 8 + size)));
+    head = JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(block.subarray(8, 8 + size)));
   } catch (error) {
     throw damaged(error);
   }
@@ -235,7 +241,7 @@ export function parse(block: Uint8Array): { head: Head; bin: ArrayBuffer } {
   return { head, bin: geometry.buffer };
 }
 
-// The review of a block that `pack` made.
+// The review of a block that `pack` made here. A block from somewhere else is for `openResult` of checkResult.ts.
 export function open(block: Uint8Array): Review {
   const { head: { v, kind, geometry, scene, ...review }, bin } = parse(block);
   return { ...review, scene: { ...scene, meshes: unpack(scene.meshes, bin) } };

@@ -130,6 +130,27 @@ def remarks(file, differs=True):
     return [r["text"] for r in file.get("report", {}).get("remarks") or [] if r["differs"] is differs]
 
 
+def coverage(file):
+    return file.get("report", {}).get("coverage") or {}
+
+
+def coverage_note(file):
+    scope = coverage(file)
+    method = scope.get("method")
+    if method == "mesh":
+        text = ("Parsed triangles match, not necessarily the original files." if scope.get("parsed_triangles_match")
+                else "Mesh comparison does not prove complete surface equivalence.")
+    elif method == "drawing":
+        text = "Only supported drawing entities and properties were compared."
+    elif method == "robot":
+        text = "Only supported robot properties were compared, not external mesh contents."
+    else:
+        return ""
+    state = scope.get("state")
+    return text + (" Some input data was not fully compared." if state == "partial" else
+                   " Some results are inconclusive." if state == "inconclusive" else "")
+
+
 def differences(files):
     """How many files have a remark of each kind that differs, by the words for it."""
     kinds = Counter(words for f in files for words in {REMARKS.get(r["kind"], "other differences")
@@ -163,8 +184,17 @@ def print_group(file):
         return "unfinished"
     if "changes" not in file.get("report", {}):
         return "unknown"
-    found = {c["category"] for c in changes(file)}
+    items = changes(file)
+    found = {c["category"] for c in items}
     names = {"hierarchy_changed", "metadata_changed"}
+    # A smaller print list is a change, but an item taken off the print bed cannot need another print.
+    if ((new or "").lower().endswith(".3mf")
+        and any(r["kind"] == "printable_items" and r["differs"] for r in file["report"].get("remarks") or [])
+        and found <= names | {"removed", "quantity_changed"}
+        and all(c["category"] != "quantity_changed"
+                or type(c.get("before")) is int and type(c.get("after")) is int and c["after"] <= c["before"]
+                for c in items)):
+        return "unknown"
     if found - UNCERTAIN - names - {"position_modified"}:
         return "again"
     # The list of changes comes from samples and has a threshold, so a file without one is no proof. This is.
@@ -516,7 +546,7 @@ def other_rows(file):
         elif file["state"] == "analyzed" and print_group(file) == "unknown":
             state = "No other change found, but small ones can be missed" if texts else "No change found, but the file is not identical"
         texts.append(state)
-    return [(text, "—", "—") for text in [*texts, *remarks(file, differs=False)]]
+    return [(text, "—", "—") for text in [*texts, *remarks(file, differs=False), *filter(None, [coverage_note(file)])]]
 
 
 def table_files(ordered, limit):
@@ -632,6 +662,9 @@ def render(report, detail, url, failed=False, prints=False, repo=None, *, public
         parts.append(f"**Policy matched on {count(policies, 'file')}**")
     if uncertain:
         parts.append(f"**{uncertain} inconclusive**")
+    restricted = sum(bool(coverage(f)) for f in files)
+    if restricted:
+        parts.append(f"**Limited or uncertain coverage in {count(restricted, 'file')}**")
     if failed and not policies:
         parts.append("**Check incomplete**")
     if prints:

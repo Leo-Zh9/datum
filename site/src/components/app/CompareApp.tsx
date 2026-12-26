@@ -618,6 +618,7 @@ export function CompareApp() {
   const index = useMemo(() => result && partChanges(result.scene, result.report), [result]);
   useEffect(checkViews, [mode, index]); // another mode or result can have other canvases
   const parts = index?.parts ?? [];
+  const emptyPrint = index && !parts.length && result?.report.remarks?.some(({ kind }) => kind === "printable_items");
   const only = onlyPart(parts);
   const targets = useMemo(() => {
     if (!index) return [];
@@ -980,7 +981,7 @@ export function CompareApp() {
             </div>
           </div>
           <div className="viewport" ref={viewport}>
-            {index && (
+            {index && !emptyPrint && (
               <ViewerGuard retry={mode + result?.key} onFail={setNoView}>
                 <Viewer3D
                   key={index.model.flat ? "drawing" : "model"}
@@ -1036,6 +1037,11 @@ export function CompareApp() {
                   : <button className="underline" onClick={() => setDialog(true)}>Compare files</button>
                 )}
               </div>
+            )}
+            {emptyPrint && !message && (
+              <p className="absolute inset-0 grid place-items-center p-4 text-center text-muted" role="status">
+                Both revisions have no items enabled for printing.
+              </p>
             )}
             {!unavailable && parts.length > 0 && hidden.size === parts.length && (
               <p className="absolute inset-0 grid place-items-center pointer-events-none">All parts hidden</p>

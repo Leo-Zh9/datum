@@ -17,7 +17,7 @@ async function second(wait: number) {
 
 self.onmessage = async ({ data }) => {
   if (data.second) return arrive(data.second);
-  const { base, head, settings, vendor, kernel, helped, file, unit } = data;
+  const { base, head, settings, vendor, kernel, helped, file, unit, limit } = data;
   try {
     const load = freshWhenFull(() => {
       if (!self.occtimportjs) importScripts(vendor + "occt-import-js.js");
@@ -28,6 +28,13 @@ self.onmessage = async ({ data }) => {
         self.occtimportjs({ locateFile: (file: string) => vendor + file, ...(kernel && { instantiateWasm }) }).then(resolve, reject);
       });
     });
+    // The kernel goes on without the memory that its budget refuses, so the page hears of it at once and ends this worker.
+    if (limit)
+      load.limit = { bytes: limit.bytes, over: (read) => {
+        const said = limit.said[+(read.bytes === (file ?? head).bytes)];
+        self.postMessage({ over: said });
+        return said;
+      } };
     if (file) {
       const parsed = await model(file, unit, load);
       return self.postMessage({ parsed }, buffersOf(parsed));

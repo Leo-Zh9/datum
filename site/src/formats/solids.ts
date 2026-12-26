@@ -1,19 +1,23 @@
 import type { ParsedPart } from "../approx/diff.ts";
+import { compareFaces, sameSolid, skinsOf } from "./exact.ts";
 
 // The triangles of a STEP part are made here, and across a thread they can be wrong by half a
 // millimetre. The file has the exact faces. This finds the solid of a part in the text of both files
-// and compares it face by face. It never guesses: what it does not know or cannot find is not the same.
+// and compares it there (exact.ts). It never guesses: what it does not know or cannot find is not the same.
 
-const POINT = 1e-3; // mm, how far two points of the files may be apart
-const NUMBER = 1e-5; // the same for radii, angles, knots and directions
+export const POINT = 1e-3; // mm, how far two points of the files may be apart
 const NODE = 3e-3; // mm, how far a corner may be from a node of the triangles
 const MIDDLE = [0.25, 0.5];
 const MOST = 3000; // corners of a part, beyond this the search for its place takes too long
 
 export type Point = number[];
-interface Edge { id: number; ends: Point[]; along: (at?: number[]) => Point[] | undefined } // in the direction in which the face lies on its left
+// In the direction in which the face lies on its left, seen from outside. "on" is a line, or the circle that the edge
+// follows against the clock about this axis. Any other curve is only known by the points along it.
+export interface Edge { id: number; ends: Point[]; along: (at?: number[]) => Point[] | undefined; on?: "line" | { at: Point; axis: Point; radius: number } }
 export interface Face { surface: (string | number | Point)[]; edges: Edge[]; inner: boolean }
-export interface Solid { faces: Face[]; corners: Point[]; meets: Point[] } // meets are the corners of three faces or more
+// Points and the radii of edges are in mm. The numbers of a surface are as written, in these units. Meets are the
+// corners of three faces or more.
+export interface Solid { faces: Face[]; corners: Point[]; meets: Point[]; scale: number; angle: number }
 
 export const sub = (a: Point, b: Point) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const plus = (a: Point, b: Point, k = 1) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
@@ -46,7 +50,7 @@ export class Step {
     const units = new Set(used.flatMap((id) => lengths.get(Number(id)) ?? []));
     if (used.some((id) => degrees.has(Number(id)))) this.angle = Math.PI / 180;
     this.scale = units.size === 1 ? [...units][0] : NaN;
-    for (const id of solids) {
+    for (const id of this.scale > 0 ? solids : []) {
       try {
         this.solids.push(this.solid(id));
       } catch (error) {
@@ -122,6 +126,14 @@ export class Step {
       return plus(way[i], sub(way[i + 1], way[i]), left / (steps[i] || 1));
     });
   }
+  private on(id: number, forward: boolean): Edge["on"] {
+    const [kind, ...t] = this.read(id);
+    if (kind === "SURFACE_CURVE" || kind === "SEAM_CURVE") return this.on(ref(t[0]), forward);
+    if (kind === "LINE") return "line";
+    if (kind !== "CIRCLE") return;
+    const [, centre, axis] = this.read(ref(t[0])), z = unit(this.read(ref(axis)).slice(1).map(Number));
+    return { at: this.point(ref(centre)), axis: z.map((v) => (forward ? v : -v)), radius: Number(t[1]) * this.scale };
+  }
   private solid(id: number): Solid {
     const faces: Face[] = [], corners = new Map<string, { at: Point; faces: Set<number> }>();
     const corner = (at: Point) => {
@@ -137,15 +149,18 @@ export class Step {
       const ends = [corner(this.point(ref(t[0]))), corner(this.point(ref(t[1])))], sense = t[3] === ".T.";
       if (!forward) ends.reverse();
       const known = new Map<number[], Point[]>();
-      const along = (at = MIDDLE) => {
+      const read = <T,>(what: () => T) => {
         try {
-          if (!known.has(at)) known.set(at, this.along(ref(t[2]), ends[0], ends[1], forward === sense, at));
-          return known.get(at);
+          return what();
         } catch (error) {
           if (!(error instanceof Unknown)) throw error;
         }
       };
-      return { id, ends, along };
+      const along = (at = MIDDLE) => read(() => {
+        if (!known.has(at)) known.set(at, this.along(ref(t[2]), ends[0], ends[1], forward === sense, at));
+        return known.get(at);
+      });
+      return { id, ends, along, on: read(() => this.on(ref(t[2]), forward === sense)) };
     };
     const shell = (id: number, outward = true) => {
       const [kind, ...t] = this.read(id);
@@ -166,7 +181,7 @@ export class Step {
     };
     this.read(id).slice(1).forEach((t) => { if (typeof t === "string" && t[0] === "#") shell(ref(t)); });
     const all = [...corners.values()];
-    return { faces, corners: all.map(({ at }) => at), meets: all.filter((c) => c.faces.size > 2).map(({ at }) => at) };
+    return { faces, corners: all.map(({ at }) => at), meets: all.filter((c) => c.faces.size > 2).map(({ at }) => at), scale: this.scale, angle: this.angle };
   }
 }
 
@@ -197,34 +212,6 @@ function unitOf(text: string) {
   if (name) return { INCH: 25.4, FOOT: 304.8 }[name] ?? NaN;
   const prefix = /SI_UNIT\s*\(\s*(\$|\.\w+\.)\s*,\s*\.METRE\./.exec(text)?.[1];
   return { $: 1000, ".MILLI.": 1, ".CENTI.": 10, ".MICRO.": 1e-3 }[prefix ?? ""] ?? NaN;
-}
-
-function sameFace(a: Face, b: Face) {
-  if (a.surface.length !== b.surface.length || a.edges.length !== b.edges.length) return false;
-  const equal = a.surface.every((x, i) => {
-    const y = b.surface[i];
-    if (Array.isArray(x)) return Array.isArray(y) && far(x, y) <= POINT;
-    return x === y || (typeof x === "number" && typeof y === "number" && Math.abs(x - y) <= NUMBER);
-  });
-  if (!equal) return false;
-  const left = [...b.edges];
-  return a.edges.every((x) => {
-    const i = left.findIndex((y) => {
-      if (x.ends.length !== y.ends.length || !x.ends.every((p, k) => far(p, y.ends[k]) <= POINT)) return false;
-      const [one, two] = [x.along(), y.along()];
-      return one && two && one.length === two.length && one.every((p, k) => far(p, two[k]) <= 0.02 * far(p, x.ends[0]) + POINT);
-    });
-    return i >= 0 && left.splice(i, 1).length > 0;
-  });
-}
-
-export function sameSolid(a: Solid, b: Solid) {
-  if (a.faces.length !== b.faces.length || a.corners.length !== b.corners.length) return false;
-  const used = new Set<number>();
-  return a.faces.every((face, i) => {
-    const at = !used.has(i) && sameFace(face, b.faces[i]) ? i : b.faces.findIndex((other, k) => !used.has(k) && sameFace(face, other));
-    return at >= 0 && used.add(at);
-  });
 }
 
 export type Pose = { x: Point; y: Point; z: Point; at: Point }; // where the axes and the origin of the solid go
@@ -296,11 +283,14 @@ export const fits = (file: Step, part: ParsedPart, nodes: Nodes) => file.solids.
 export function exactFaces(files: ReturnType<typeof solidsOf>) {
   return (a: ParsedPart, b: ParsedPart, shift: number[]): "here" | number | undefined => {
     const [old, now] = files();
-    if (!(old.scale === now.scale)) return;
     const [before, after] = [new Nodes(a, shift), new Nodes(b, [0, 0, 0])], [ones, others] = [fits(old, a, before), fits(now, b, after)];
     if (!ones.length || !others.length) return;
     const [{ solid, pose }] = ones, [{ solid: other }] = others;
-    if (![...ones, ...others].every((one) => one.solid === solid || sameSolid(solid, one.solid))) return;
+    // A file can write a solid from another point, so two of them are also compared where the part lies.
+    const laid = (x: (typeof ones)[0], y: (typeof ones)[0]) => compareFaces(skinsOf(x.solid, x.pose), skinsOf(y.solid, y.pose)) === "same";
+    // Several solids can fit the corners of one part. Then nobody knows which of them it is, unless they are one shape.
+    if (![ones, others].every((all) => all.every((one) => sameSolid(all[0].solid, one.solid) || laid(all[0], one)))) return;
+    if (!sameSolid(solid, other)) return laid(ones[0], others[0]) ? "here" : undefined;
     if (after.holds(other, pose)) return "here";
     // A regular part has several places. It turned at least by the least of them.
     return Math.min(...[...places(other, after)].map((place) => {
